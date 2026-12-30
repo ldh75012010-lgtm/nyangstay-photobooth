@@ -6,9 +6,6 @@
 <title>냥스테이 포토부스 · Nyangstay Photo Booth</title>
 <style>
   :root {
-    --wood-dark: #2c1b12;
-    --wood-mid: #4a2f20;
-    --wood-light: #6b4530;
     --metal-1: #e9ecef;
     --metal-2: #b9c0c7;
     --metal-3: #d8dde2;
@@ -41,9 +38,9 @@
   }
 
   .app {
-    max-width: 980px;
+    max-width: 1120px;
     margin: 0 auto;
-    padding: 14px 12px 28px;
+    padding: 10px 10px 24px;
   }
 
   .brand-bar {
@@ -53,34 +50,21 @@
     background: linear-gradient(180deg, var(--metal-1) 0%, var(--metal-2) 48%, var(--metal-3) 52%, var(--metal-4) 100%);
     color: #1f2328;
     border-radius: 12px;
-    padding: 10px 14px;
+    padding: 8px 12px;
     border: 2px solid #5c636a;
     box-shadow: 0 5px 14px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.85);
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
-  .brand-title {
-    display: flex;
-    flex-direction: column;
-    line-height: 1.15;
-  }
-  .brand-title strong {
-    font-size: 18px;
-    letter-spacing: 0.08em;
-    font-weight: 900;
-  }
-  .brand-title span {
-    font-size: 11px;
-    letter-spacing: 0.14em;
-    color: #3f454d;
-    font-weight: 700;
-  }
+  .brand-title { display: flex; flex-direction: column; line-height: 1.15; }
+  .brand-title strong { font-size: 16px; letter-spacing: 0.08em; font-weight: 900; }
+  .brand-title span { font-size: 10px; letter-spacing: 0.12em; color: #3f454d; font-weight: 700; }
   .icon-btn {
     border: 1.5px solid #555c63;
     background: linear-gradient(180deg, #f8f9fa, #cfd4da);
     color: #212529;
     border-radius: 8px;
-    padding: 6px 10px;
-    font-size: 13px;
+    padding: 5px 9px;
+    font-size: 12px;
     font-weight: 700;
     cursor: pointer;
     box-shadow: inset 0 1px 0 #fff;
@@ -88,29 +72,38 @@
   }
   .icon-btn:active { transform: scale(0.97); }
 
+  /* Side-by-side tablet workspace (stays side-by-side down to 520px!) */
   .workspace {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(225px, 1fr);
+    gap: 10px;
+    align-items: start;
   }
-  .cam-col {
-    flex: 1.45 1 360px;
-    min-width: 280px;
-  }
-  .ctrl-col {
-    flex: 1 1 280px;
-    min-width: 260px;
+  @media (max-width: 519px) {
+    .workspace {
+      grid-template-columns: 1fr;
+    }
   }
 
   .panel {
-    background: rgba(24, 15, 10, 0.72);
+    background: rgba(24, 15, 10, 0.74);
     border: 2px solid rgba(255, 232, 200, 0.18);
-    border-radius: 16px;
-    padding: 12px;
-    box-shadow: 0 10px 28px rgba(0,0,0,0.38);
+    border-radius: 14px;
+    padding: 10px;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.38);
   }
 
+  /* Scrollable right sidebar so camera stays completely in view on tablets */
+  .ctrl-col {
+    max-height: calc(100vh - 86px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  @media (max-width: 519px) {
+    .ctrl-col { max-height: none; overflow-y: visible; }
+  }
+
+  /* Camera stage — can expand into FULLSCREEN focus mode during countdown! */
   .stage-wrap {
     position: relative;
     width: 100%;
@@ -121,6 +114,17 @@
     border: 3px solid #b9c0c7;
     box-shadow: inset 0 0 24px rgba(0,0,0,0.75);
     touch-action: none;
+  }
+  .stage-wrap.focus-mode {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    width: 100vw;
+    height: 100vh;
+    aspect-ratio: auto;
+    border-radius: 0;
+    border: none;
+    background: #0d0907;
   }
 
   #video {
@@ -133,6 +137,17 @@
   }
   #video.mirrored { transform: scaleX(-1); }
 
+  /* Falling snow / stars / hearts / sparkles live canvas */
+  #fxCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  /* Manual / draggable cat & fallback stickers */
   .sticker-layer {
     position: absolute;
     inset: 0;
@@ -144,38 +159,27 @@
     position: absolute;
     cursor: grab;
     transform-origin: center center;
-    filter: drop-shadow(0 6px 10px rgba(0,0,0,0.45));
+    filter: drop-shadow(0 5px 10px rgba(0,0,0,0.42));
     touch-action: none;
     border: 2px dashed transparent;
     border-radius: 8px;
   }
   .placed-sticker.selected {
-    border-color: rgba(255, 212, 59, 0.9);
+    border-color: rgba(255, 212, 59, 0.92);
     background: rgba(255, 212, 59, 0.08);
   }
-  .placed-sticker:active { cursor: grabbing; }
-  .placed-sticker img {
-    display: block;
-    width: 100%;
-    height: auto;
-    pointer-events: none;
-  }
+  .placed-sticker img { display: block; width: 100%; height: auto; pointer-events: none; }
 
-  /* AR Santa Hat layer (face tracked) */
-  .ar-hat-el {
+  /* AR Face-tracked 2D props */
+  .ar-prop {
     position: absolute;
     pointer-events: none;
-    transform-origin: 50% 78%;
-    filter: drop-shadow(0 6px 12px rgba(0,0,0,0.45));
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.32));
     z-index: 5;
     display: none;
   }
-  .ar-hat-el.visible { display: block; }
-  .ar-hat-el img {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
+  .ar-prop.visible { display: block; }
+  .ar-prop img { display: block; width: 100%; height: auto; }
 
   .cam-status {
     position: absolute;
@@ -188,8 +192,8 @@
     padding: 20px;
     text-align: center;
     background: rgba(18, 12, 9, 0.88);
-    z-index: 8;
-    font-size: 14px;
+    z-index: 9;
+    font-size: 13px;
     line-height: 1.5;
   }
   .cam-status.hidden { display: none; }
@@ -200,21 +204,21 @@
     display: none;
     align-items: center;
     justify-content: center;
-    background: rgba(0,0,0,0.22);
-    z-index: 10;
+    background: rgba(0,0,0,0.12);
+    z-index: 12;
     pointer-events: none;
   }
   .countdown-overlay.active { display: flex; }
   .countdown-num {
-    font-size: 120px;
+    font-size: 140px;
     font-weight: 900;
     color: #fff;
-    text-shadow: 0 6px 28px rgba(0,0,0,0.75);
+    text-shadow: 0 8px 32px rgba(0,0,0,0.8);
     animation: popNum 0.95s ease-out;
   }
   @keyframes popNum {
-    0% { transform: scale(1.35); opacity: 0.2; }
-    20% { transform: scale(1); opacity: 1; }
+    0% { transform: scale(1.38); opacity: 0.25; }
+    22% { transform: scale(1); opacity: 1; }
     100% { transform: scale(0.92); opacity: 0.95; }
   }
 
@@ -225,11 +229,10 @@
     background: rgba(0,0,0,0.62);
     color: #fff;
     border-radius: 999px;
-    padding: 4px 11px;
+    padding: 4px 10px;
     font-size: 12px;
     font-weight: 800;
-    letter-spacing: 0.05em;
-    z-index: 7;
+    z-index: 8;
     border: 1px solid rgba(255,255,255,0.25);
   }
   .ar-badge {
@@ -242,7 +245,7 @@
     padding: 4px 10px;
     font-size: 11px;
     font-weight: 800;
-    z-index: 7;
+    z-index: 8;
     display: none;
   }
   .ar-badge.active { display: block; }
@@ -253,19 +256,17 @@
     background: #fff;
     opacity: 0;
     pointer-events: none;
-    z-index: 12;
+    z-index: 15;
   }
   .flash-overlay.flash { animation: flashAnim 0.35s ease-out; }
-  @keyframes flashAnim {
-    0% { opacity: 0.95; }
-    100% { opacity: 0; }
-  }
+  @keyframes flashAnim { 0% { opacity: 0.96; } 100% { opacity: 0; } }
 
+  /* Thumbs row */
   .thumbs-row {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-    margin-top: 10px;
+    gap: 6px;
+    margin-top: 8px;
   }
   .thumb-slot {
     aspect-ratio: 4 / 3;
@@ -277,7 +278,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 12px;
+    font-size: 11px;
     color: rgba(255,255,255,0.55);
     font-weight: 700;
     cursor: pointer;
@@ -287,162 +288,154 @@
   .thumb-slot img { width: 100%; height: 100%; object-fit: cover; }
   .thumb-num {
     position: absolute;
-    top: 3px;
-    left: 4px;
+    top: 2px;
+    left: 3px;
     background: rgba(0,0,0,0.62);
     color: #fff;
     font-size: 10px;
     font-weight: 800;
-    padding: 1px 5px;
+    padding: 1px 4px;
     border-radius: 4px;
   }
 
   .shutter-row {
     display: flex;
-    gap: 8px;
-    margin-top: 12px;
+    gap: 7px;
+    margin-top: 9px;
   }
   .btn-shutter {
     flex: 1;
     border: none;
-    border-radius: 12px;
-    padding: 14px 16px;
-    font-size: 16px;
+    border-radius: 11px;
+    padding: 12px 12px;
+    font-size: 15px;
     font-weight: 900;
     color: #fff;
     background: linear-gradient(180deg, #df4c3a 0%, #b32f20 100%);
-    box-shadow: 0 5px 0 #741a10, 0 8px 18px rgba(0,0,0,0.35);
+    box-shadow: 0 4px 0 #741a10, 0 6px 14px rgba(0,0,0,0.35);
     cursor: pointer;
-    letter-spacing: 0.02em;
   }
-  .btn-shutter:active { transform: translateY(3px); box-shadow: 0 2px 0 #741a10; }
+  .btn-shutter:active { transform: translateY(2px); box-shadow: 0 2px 0 #741a10; }
   .btn-shutter:disabled { opacity: 0.5; cursor: not-allowed; }
   .btn-sub {
     border: 1.5px solid rgba(255,255,255,0.28);
-    border-radius: 12px;
-    padding: 10px 12px;
+    border-radius: 11px;
+    padding: 8px 10px;
     background: rgba(255,255,255,0.1);
     color: #fff;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 700;
     cursor: pointer;
     white-space: nowrap;
   }
-  .btn-sub:active { transform: scale(0.97); }
 
-  .section { margin-bottom: 12px; }
-  .section:last-child { margin-bottom: 0; }
+  /* Compact sidebar controls */
+  .section { margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  .section:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
   .section-label {
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 800;
     color: #f3dec1;
-    letter-spacing: 0.04em;
-    margin-bottom: 6px;
+    margin-bottom: 5px;
     display: flex;
     justify-content: space-between;
     align-items: center;
   }
-  .chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip-group { display: flex; flex-wrap: wrap; gap: 5px; }
   .chip {
     flex: 1 1 auto;
-    min-width: 58px;
+    min-width: 46px;
     text-align: center;
-    padding: 8px 8px;
-    border-radius: 9px;
-    border: 1.5px solid rgba(255,255,255,0.22);
+    padding: 6px 6px;
+    border-radius: 8px;
+    border: 1.5px solid rgba(255,255,255,0.2);
     background: rgba(255,255,255,0.08);
     color: #f8f1e6;
-    font-size: 13px;
+    font-size: 11px;
     font-weight: 700;
     cursor: pointer;
+    white-space: nowrap;
   }
   .chip.active {
     background: #faf6ee;
     color: #241914;
     border-color: #faf6ee;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
   }
   .swatch-dot {
     display: inline-block;
-    width: 11px;
-    height: 11px;
+    width: 9px;
+    height: 9px;
     border-radius: 50%;
     vertical-align: middle;
-    margin-right: 4px;
+    margin-right: 3px;
     border: 1px solid rgba(0,0,0,0.25);
   }
 
-  /* Santa AR toggle button */
-  .santa-toggle-btn {
-    width: 100%;
+  /* 2D AR accessory buttons */
+  .acc-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 5px;
+  }
+  .acc-btn {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 10px 12px;
-    border-radius: 10px;
-    border: 2px solid rgba(255, 255, 255, 0.25);
-    background: rgba(168, 38, 32, 0.42);
+    gap: 6px;
+    padding: 6px 7px;
+    border-radius: 9px;
+    border: 1.5px solid rgba(255,255,255,0.22);
+    background: rgba(255,255,255,0.09);
     color: #fff;
-    font-size: 13px;
+    font-size: 11px;
     font-weight: 800;
     cursor: pointer;
   }
-  .santa-toggle-btn.active {
-    background: linear-gradient(180deg, #d93b30, #9d231b);
+  .acc-btn.active {
+    background: rgba(217, 59, 48, 0.72);
     border-color: #ffd43b;
-    box-shadow: 0 0 12px rgba(255, 212, 59, 0.35);
   }
-  .santa-note {
-    font-size: 11px;
-    color: #f3dec1;
-    margin-top: 5px;
-    line-height: 1.4;
-    min-height: 14px;
+  .acc-btn img {
+    width: 26px;
+    height: 22px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+  .ar-note {
+    font-size: 10px;
+    color: #e8cfa9;
+    margin-top: 4px;
+    line-height: 1.35;
   }
 
+  /* Cat stickers grid */
   .sticker-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 7px;
+    gap: 5px;
   }
   .sticker-card {
     background: rgba(255,255,255,0.09);
-    border: 2px solid rgba(255,255,255,0.16);
-    border-radius: 10px;
-    padding: 6px 4px 5px;
+    border: 1.5px solid rgba(255,255,255,0.16);
+    border-radius: 9px;
+    padding: 4px 3px 3px;
     text-align: center;
     cursor: pointer;
     position: relative;
   }
-  .sticker-card:active { transform: scale(0.96); }
-  .sticker-card img {
-    width: 100%;
-    height: 66px;
-    object-fit: contain;
-    display: block;
-    margin: 0 auto 3px;
-  }
-  .sticker-card span {
-    display: block;
-    font-size: 11px;
-    font-weight: 700;
-    color: #f5eadb;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
+  .sticker-card:active { transform: scale(0.95); }
+  .sticker-card img { width: 100%; height: 48px; object-fit: contain; display: block; margin: 0 auto 2px; }
+  .sticker-card span { display: block; font-size: 10px; font-weight: 700; color: #f5eadb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sticker-count {
     position: absolute;
-    top: 4px;
-    right: 4px;
-    min-width: 18px;
-    height: 18px;
-    padding: 0 5px;
+    top: 3px;
+    right: 3px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
     border-radius: 999px;
     background: #ffd43b;
     color: #241914;
-    font-size: 10px;
+    font-size: 9px;
     font-weight: 900;
     display: none;
     align-items: center;
@@ -454,34 +447,28 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
-    margin-top: 8px;
+    gap: 5px;
+    margin-top: 6px;
     background: rgba(0,0,0,0.28);
-    padding: 8px 10px;
-    border-radius: 10px;
+    padding: 6px 8px;
+    border-radius: 9px;
   }
-  .sticker-tools input[type="range"] {
-    flex: 1 1 90px;
-    accent-color: #ffd43b;
-  }
+  .sticker-tools input[type="range"] { flex: 1 1 70px; accent-color: #ffd43b; }
   .mini-btn {
     border: 1px solid rgba(255,255,255,0.3);
     background: rgba(255,255,255,0.14);
     color: #fff;
-    border-radius: 7px;
-    padding: 5px 8px;
-    font-size: 12px;
+    border-radius: 6px;
+    padding: 4px 6px;
+    font-size: 10px;
     font-weight: 700;
     cursor: pointer;
     white-space: nowrap;
   }
-  .mini-btn.danger {
-    background: rgba(190, 42, 34, 0.45);
-    border-color: rgba(255, 160, 150, 0.45);
-  }
+  .mini-btn.danger { background: rgba(190, 42, 34, 0.48); border-color: rgba(255, 160, 150, 0.45); }
 
   /* Discharge result view */
-  .result-view { display: none; margin-top: 10px; }
+  .result-view { display: none; margin-top: 8px; }
   .result-view.active { display: block; }
   .booth-chute-box {
     max-width: 680px;
@@ -506,126 +493,31 @@
     box-shadow: 0 4px 10px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.9);
     z-index: 4;
   }
-  .metal-slot-label {
-    font-size: 13px;
-    font-weight: 900;
-    letter-spacing: 0.14em;
-    color: #202428;
-    margin-bottom: 8px;
-  }
-  .metal-slot-mouth {
-    height: 16px;
-    background: linear-gradient(180deg, #070707 0%, #1d1d1d 60%, #090909 100%);
-    border-radius: 4px;
-    border: 1.5px solid #3f444a;
-    box-shadow: inset 0 4px 8px rgba(0,0,0,0.95);
-  }
-  .strip-drop-zone {
-    max-width: 390px;
-    margin: -8px auto 0;
-    overflow: hidden;
-    padding-top: 8px;
-    padding-bottom: 18px;
-    position: relative;
-    z-index: 2;
-  }
-  .strip-paper {
-    display: inline-block;
-    max-width: 100%;
-    border-radius: 4px;
-    box-shadow: 0 14px 28px rgba(0,0,0,0.5);
-    transform: translateY(-108%);
-    transition: transform 1.6s cubic-bezier(0.22, 0.9, 0.32, 1);
-  }
+  .metal-slot-label { font-size: 13px; font-weight: 900; letter-spacing: 0.14em; color: #202428; margin-bottom: 8px; }
+  .metal-slot-mouth { height: 16px; background: linear-gradient(180deg, #070707 0%, #1d1d1d 60%, #090909 100%); border-radius: 4px; border: 1.5px solid #3f444a; box-shadow: inset 0 4px 8px rgba(0,0,0,0.95); }
+  .strip-drop-zone { max-width: 390px; margin: -8px auto 0; overflow: hidden; padding-top: 8px; padding-bottom: 18px; position: relative; z-index: 2; }
+  .strip-paper { display: inline-block; max-width: 100%; border-radius: 4px; box-shadow: 0 14px 28px rgba(0,0,0,0.5); transform: translateY(-108%); transition: transform 1.6s cubic-bezier(0.22, 0.9, 0.32, 1); }
   .strip-paper.delivered { transform: translateY(0%); }
-  .strip-paper img {
-    display: block;
-    max-width: 100%;
-    height: auto;
-    max-height: 540px;
-    margin: 0 auto;
-    border-radius: 3px;
-  }
-
-  .result-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 10px;
-    margin-top: 10px;
-  }
-  .btn-action {
-    border: none;
-    border-radius: 10px;
-    padding: 12px 18px;
-    font-size: 14px;
-    font-weight: 800;
-    cursor: pointer;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.28);
-  }
+  .strip-paper img { display: block; max-width: 100%; height: auto; max-height: 540px; margin: 0 auto; border-radius: 3px; }
+  .result-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 10px; }
+  .btn-action { border: none; border-radius: 10px; padding: 12px 18px; font-size: 14px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.28); }
   .btn-save { background: #faf6ee; color: #241914; }
   .btn-qr { background: #ffd43b; color: #1f1a06; }
   .btn-retake { background: rgba(255,255,255,0.16); color: #fff; border: 1.5px solid rgba(255,255,255,0.35); }
-
-  .qr-box {
-    display: none;
-    margin: 14px auto 0;
-    max-width: 300px;
-    background: #fff;
-    color: #1f1f1f;
-    border-radius: 14px;
-    padding: 14px;
-    box-shadow: 0 10px 24px rgba(0,0,0,0.4);
-  }
+  .qr-box { display: none; margin: 14px auto 0; max-width: 300px; background: #fff; color: #1f1f1f; border-radius: 14px; padding: 14px; box-shadow: 0 10px 24px rgba(0,0,0,0.4); }
   .qr-box.active { display: block; }
   .qr-box img { width: 190px; height: 190px; display: block; margin: 8px auto; }
   .qr-box small { display: block; font-size: 11px; color: #666; line-height: 1.4; }
 
-  .modal-bg {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.68);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 50;
-    padding: 16px;
-  }
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.68); display: none; align-items: center; justify-content: center; z-index: 120; padding: 16px; }
   .modal-bg.active { display: flex; }
-  .modal {
-    background: #faf6ee;
-    color: #241914;
-    border-radius: 16px;
-    padding: 18px;
-    width: 100%;
-    max-width: 380px;
-    box-shadow: 0 18px 40px rgba(0,0,0,0.5);
-  }
+  .modal { background: #faf6ee; color: #241914; border-radius: 16px; padding: 18px; width: 100%; max-width: 380px; box-shadow: 0 18px 40px rgba(0,0,0,0.5); }
   .modal h3 { margin: 0 0 8px; font-size: 16px; }
   .modal p { margin: 0 0 10px; font-size: 12px; color: #555; line-height: 1.5; }
-  .modal input[type="text"] {
-    width: 100%;
-    padding: 10px 12px;
-    border: 1.5px solid #c9c1b4;
-    border-radius: 8px;
-    font-size: 13px;
-    margin-bottom: 10px;
-    user-select: text;
-    -webkit-user-select: text;
-  }
+  .modal input[type="text"] { width: 100%; padding: 10px 12px; border: 1.5px solid #c9c1b4; border-radius: 8px; font-size: 13px; margin-bottom: 10px; user-select: text; -webkit-user-select: text; }
   .modal-btns { display: flex; justify-content: flex-end; gap: 8px; }
   .hidden { display: none !important; }
-  .file-fallback {
-    display: inline-block;
-    margin-top: 4px;
-    background: #ffd43b;
-    color: #241914;
-    padding: 8px 14px;
-    border-radius: 8px;
-    font-weight: 800;
-    font-size: 13px;
-    cursor: pointer;
-  }
+  .file-fallback { display: inline-block; margin-top: 4px; background: #ffd43b; color: #241914; padding: 8px 14px; border-radius: 8px; font-weight: 800; font-size: 13px; cursor: pointer; }
   #fileInput { display: none; }
 </style>
 </head>
@@ -640,13 +532,21 @@
   </div>
 
   <div id="shootView" class="workspace">
+    <!-- Left: camera preview + shutter -->
     <div class="cam-col panel">
       <div class="stage-wrap" id="stageWrap">
         <video id="video" autoplay playsinline muted class="mirrored"></video>
+        <canvas id="fxCanvas"></canvas>
         <div class="sticker-layer" id="stickerLayer"></div>
-        <div class="ar-hat-el" id="arHatEl"><img src="stickers/santa_hat.png" alt="산타모자" /></div>
+
+        <!-- AR 2D face-tracked props -->
+        <div class="ar-prop" id="arProp_santa_hat" style="transform-origin:50% 80%;"><img src="stickers/santa_hat.png" alt="" /></div>
+        <div class="ar-prop" id="arProp_glasses" style="transform-origin:50% 50%;"><img src="stickers/acc_glasses.png" alt="" /></div>
+        <div class="ar-prop" id="arProp_rudolph" style="transform-origin:50% 50%;"><img src="stickers/acc_rudolph.png" alt="" /></div>
+        <div class="ar-prop" id="arProp_cat_whiskers" style="transform-origin:50% 35%;"><img src="stickers/acc_cat_whiskers.png" alt="" /></div>
+
         <div class="shot-badge" id="shotBadge">컷 1 / 4</div>
-        <div class="ar-badge" id="arBadge">🎅 얼굴 추적 ON</div>
+        <div class="ar-badge" id="arBadge">얼굴 추적 ON</div>
         <div class="countdown-overlay" id="countdownOverlay">
           <div class="countdown-num" id="countdownNum">3</div>
         </div>
@@ -673,6 +573,7 @@
       </div>
     </div>
 
+    <!-- Right: scrollable compact controls sidebar -->
     <div class="ctrl-col panel">
       <div class="section">
         <div class="section-label"><span>타이머</span></div>
@@ -683,10 +584,15 @@
       </div>
 
       <div class="section">
-        <div class="section-label"><span>네컷 배열</span></div>
-        <div class="chip-group" id="layoutGroup">
+        <div class="section-label"><span>배열 · 필터</span></div>
+        <div class="chip-group" id="layoutGroup" style="margin-bottom:5px;">
           <div class="chip active" data-val="1x4">세로 1×4</div>
           <div class="chip" data-val="2x2">네모 2×2</div>
+        </div>
+        <div class="chip-group" id="filterGroup">
+          <div class="chip active" data-val="none">기본</div>
+          <div class="chip" data-val="warm">필름</div>
+          <div class="chip" data-val="bw">흑백</div>
         </div>
       </div>
 
@@ -701,32 +607,40 @@
       </div>
 
       <div class="section">
-        <div class="section-label"><span>필터</span></div>
-        <div class="chip-group" id="filterGroup">
-          <div class="chip active" data-val="none">기본</div>
-          <div class="chip" data-val="warm">필름</div>
-          <div class="chip" data-val="bw">흑백</div>
+        <div class="section-label"><span>내리는 효과</span></div>
+        <div class="chip-group" id="fxGroup">
+          <div class="chip active" data-val="none">없음</div>
+          <div class="chip" data-val="snow">❄️ 눈</div>
+          <div class="chip" data-val="stars">⭐ 별</div>
+          <div class="chip" data-val="hearts">💖 하트</div>
+          <div class="chip" data-val="sparkle">✨ 반짝</div>
+          <div class="chip" data-val="snow_stars">눈+별</div>
         </div>
       </div>
 
       <div class="section">
-        <div class="section-label"><span>🎅 얼굴 추적 산타모자</span></div>
-        <button class="santa-toggle-btn" id="santaArBtn" type="button">🎅 산타모자 쓰기 (머리 자동 추적)</button>
-        <div class="santa-note" id="santaNote">누르면 머리 움직임·기울기를 따라가요 (미지원 기기는 손가락 이동으로 전환).</div>
+        <div class="section-label"><span>2D 얼굴 소품 (자동 추적)</span></div>
+        <div class="acc-grid" id="accGrid">
+          <button class="acc-btn" data-acc="santa_hat" type="button"><img src="stickers/santa_hat.png" alt="" />산타모자</button>
+          <button class="acc-btn" data-acc="glasses" type="button"><img src="stickers/acc_glasses.png" alt="" />안경</button>
+          <button class="acc-btn" data-acc="rudolph" type="button"><img src="stickers/acc_rudolph.png" alt="" />루돌프 코</button>
+          <button class="acc-btn" data-acc="cat_whiskers" type="button"><img src="stickers/acc_cat_whiskers.png" alt="" />고양이 수염</button>
+        </div>
+        <div class="ar-note" id="arNote">누르면 얼굴을 따라다녀요 (미지원 기기는 손가락 이동 스티커로 자동 전환).</div>
       </div>
 
       <div class="section">
         <div class="section-label">
           <span>고양이 추가 (중복 가능)</span>
-          <span style="font-size:11px; color:#ffd43b; font-weight:700;">누를 때마다 추가</span>
+          <span style="font-size:10px; color:#ffd43b;">드래그 이동</span>
         </div>
         <div class="sticker-grid" id="stickerGrid"></div>
         <div class="sticker-tools">
-          <span style="font-size:11px; font-weight:700;">크기</span>
+          <span style="font-size:10px; font-weight:700;">크기</span>
           <input type="range" id="sizeSlider" min="16" max="76" value="42" />
           <button class="mini-btn" id="flipStickerBtn" type="button">↔ 좌우</button>
-          <button class="mini-btn" id="removeSelectedBtn" type="button">선택 빼기</button>
-          <button class="mini-btn danger" id="clearAllBtn" type="button">전체 빼기</button>
+          <button class="mini-btn" id="removeSelectedBtn" type="button">빼기</button>
+          <button class="mini-btn danger" id="clearAllBtn" type="button">전체</button>
         </div>
       </div>
     </div>
@@ -739,19 +653,16 @@
         <div class="metal-slot-label">PHOTOS DELIVERED HERE ↓</div>
         <div class="metal-slot-mouth"></div>
       </div>
-
       <div class="strip-drop-zone">
         <div class="strip-paper" id="stripPaper">
           <img id="resultImg" alt="냥스테이 네컷 결과" />
         </div>
       </div>
-
       <div class="result-actions">
         <button class="btn-action btn-save" id="downloadBtn" type="button">사진 저장 (PNG)</button>
         <button class="btn-action btn-qr" id="makeQrBtn" type="button">QR 코드 만들기</button>
         <button class="btn-action btn-retake" id="retakeAllBtn" type="button">처음부터 다시 찍기</button>
       </div>
-
       <div class="qr-box" id="qrBox">
         <strong style="font-size:14px;">스마트폰으로 스캔하세요</strong>
         <img id="qrImg" alt="다운로드 QR 코드" />
@@ -768,9 +679,7 @@
 <div class="modal-bg" id="settingsModal">
   <div class="modal">
     <h3>QR 자동 업로드 설정</h3>
-    <p>
-      무료 ImgBB API 키를 넣어 두시면 촬영 후 <strong>QR 코드 만들기</strong>를 누를 때 사진이 24시간 임시 업로드되고 손님 폰에서 바로 스캔해 저장할 수 있어요. (키는 이 기기 브라우저에만 저장됩니다.)
-    </p>
+    <p>무료 ImgBB API 키를 넣어 두시면 촬영 후 <strong>QR 코드 만들기</strong>를 누를 때 사진이 24시간 임시 업로드되고 손님 폰에서 바로 스캔해 저장할 수 있어요.</p>
     <input type="text" id="imgbbKeyInput" placeholder="ImgBB API Key (비워두면 기본 키 사용)" />
     <div class="modal-btns">
       <button class="icon-btn" id="closeSettingsBtn" type="button">닫기</button>
@@ -793,7 +702,12 @@
     { id: 'hyegyo_gift', name: '혜교 선물', src: 'stickers/hyegyo_gift.png', x: 0.72, y: 0.80, scale: 0.42 }
   ];
 
-  var SANTA_HAT_META = { id: 'santa_hat', name: '산타모자', src: 'stickers/santa_hat.png', x: 0.50, y: 0.24, scale: 0.40 };
+  var ACC_LIST = {
+    santa_hat:    { id: 'santa_hat', name: '산타모자', src: 'stickers/santa_hat.png', x: 0.50, y: 0.24, scale: 0.36 },
+    glasses:      { id: 'glasses', name: '안경', src: 'stickers/acc_glasses.png', x: 0.50, y: 0.44, scale: 0.28 },
+    rudolph:      { id: 'rudolph', name: '루돌프 코', src: 'stickers/acc_rudolph.png', x: 0.50, y: 0.54, scale: 0.09 },
+    cat_whiskers: { id: 'cat_whiskers', name: '고양이 수염', src: 'stickers/acc_cat_whiskers.png', x: 0.50, y: 0.57, scale: 0.28 }
+  };
 
   var FRAMES = {
     cream: { bg: '#faf6ee', border: '#e6dcc8', text: '#35261d', sub: '#7a6352' },
@@ -807,40 +721,45 @@
     layout: '1x4',
     frameKey: 'cream',
     filterKey: 'none',
+    fxMode: 'none',
     mirrored: true,
     activeShot: 0,
     shots: [null, null, null, null],
     shooting: false,
     nextUid: 1,
-    stickers: [],       // [{ uid, id, src, x, y, scale, flip }]
+    stickers: [],
     selectedUid: null,
     stream: null,
     resultDataUrl: '',
     imgbbKey: localStorage.getItem('nyangstay_imgbb_key') || '50ec096bbf28a6e8d181db40a7037364',
-    // AR Santa Hat face tracking state
-    santaArOn: false,
+    // AR face-tracked 2D accessories
+    arEnabled: { santa_hat: false, glasses: false, rudolph: false, cat_whiskers: false },
     faceLandmarker: null,
     faceLoading: false,
     arRafId: null,
     lastVideoTime: -1,
-    arPose: null        // smoothed { x, y, w, angleRad } in normalized [0..1] display coordinates
+    arPoses: {}, // keyed by accId -> { x, y, w, angle }
+    // Falling FX particles
+    particles: [],
+    fxRafId: null
   };
 
   var stickerImages = {};
-  STICKERS.concat([SANTA_HAT_META]).forEach(function (s) {
-    var img = new Image();
-    img.src = s.src;
-    stickerImages[s.id] = img;
+  STICKERS.forEach(function (s) {
+    var img = new Image(); img.src = s.src; stickerImages[s.id] = img;
+  });
+  Object.keys(ACC_LIST).forEach(function (k) {
+    var img = new Image(); img.src = ACC_LIST[k].src; stickerImages[k] = img;
   });
 
   // DOM refs
   var video = document.getElementById('video');
+  var fxCanvas = document.getElementById('fxCanvas');
+  var fxCtx = fxCanvas.getContext('2d');
   var stageWrap = document.getElementById('stageWrap');
   var stickerLayer = document.getElementById('stickerLayer');
-  var arHatEl = document.getElementById('arHatEl');
   var arBadge = document.getElementById('arBadge');
-  var santaArBtn = document.getElementById('santaArBtn');
-  var santaNote = document.getElementById('santaNote');
+  var arNote = document.getElementById('arNote');
   var camStatus = document.getElementById('camStatus');
   var camStatusText = document.getElementById('camStatusText');
   var shotBadge = document.getElementById('shotBadge');
@@ -881,12 +800,10 @@
   function startCamera() {
     camStatus.classList.remove('hidden');
     camStatusText.textContent = '카메라 권한을 확인하는 중이에요...';
-
     if (state.stream) {
       try { state.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
       state.stream = null;
     }
-
     var onStream = function (stream) {
       state.stream = stream;
       if ('srcObject' in video) video.srcObject = stream;
@@ -896,12 +813,10 @@
         camStatus.classList.add('hidden');
       };
     };
-
     var onError = function () {
       camStatus.classList.remove('hidden');
       camStatusText.innerHTML = '카메라를 열 수 없어요.<br>브라우저 카메라 허용을 눌러 주시거나<br>아래에서 사진을 직접 골라 넣으세요.';
     };
-
     var constraints = { video: { facingMode: 'user', width: { ideal: 960 }, height: { ideal: 720 } }, audio: false };
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
       navigator.mediaDevices.getUserMedia(constraints).then(onStream).catch(function () {
@@ -927,6 +842,7 @@
         var ctx = c.getContext('2d');
         drawCover(ctx, img, 960, 720, false);
         applyFilterToCanvas(ctx, 960, 720, state.filterKey);
+        drawFxOnCanvas(ctx, 960, 720);
         drawStickersOnCanvas(ctx, 960, 720);
         state.shots[state.activeShot] = c.toDataURL('image/jpeg', 0.92);
         advanceAfterShot();
@@ -937,22 +853,123 @@
     e.target.value = '';
   };
 
+  // --- Falling FX Overlay (snow / stars / hearts / sparkle / snow_stars) ---
+  function initParticles(mode) {
+    state.particles = [];
+    if (mode === 'none') return;
+    var count = (mode === 'snow_stars') ? 44 : 32;
+    for (var i = 0; i < count; i++) {
+      var kind = mode;
+      if (mode === 'snow_stars') kind = (i % 3 === 0) ? 'stars' : 'snow';
+      state.particles.push({
+        kind: kind,
+        x: Math.random(),
+        y: Math.random(),
+        r: kind === 'sparkle' ? (0.008 + Math.random() * 0.012) : (0.011 + Math.random() * 0.018),
+        vy: kind === 'sparkle' ? (0.0005 + Math.random() * 0.001) : (0.002 + Math.random() * 0.0045),
+        vx: (Math.random() - 0.5) * 0.0015,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.55 + Math.random() * 0.45
+      });
+    }
+  }
+
+  function drawStarShape(ctx, cx, cy, outerR, color, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    for (var i = 0; i < 8; i++) {
+      var rad = (i % 2 === 0) ? outerR : outerR * 0.36;
+      var ang = (i * Math.PI) / 4;
+      var px = cx + Math.cos(ang) * rad;
+      var py = cy + Math.sin(ang) * rad;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawHeartShape(ctx, cx, cy, size, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = '#ff9bb5';
+    ctx.translate(cx, cy);
+    var s = size * 0.6;
+    ctx.beginPath();
+    ctx.moveTo(0, s * 0.5);
+    ctx.bezierCurveTo(-s * 1.4, -s * 0.4, -s * 0.8, -s * 1.6, 0, -s * 0.5);
+    ctx.bezierCurveTo(s * 0.8, -s * 1.6, s * 1.4, -s * 0.4, 0, s * 0.5);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawFxOnCanvas(ctx, w, h) {
+    if (state.fxMode === 'none' || !state.particles.length) return;
+    var base = Math.min(w, h);
+    state.particles.forEach(function (p) {
+      var px = p.x * w;
+      var py = p.y * h;
+      var sz = p.r * base;
+      if (p.kind === 'snow') {
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = 'rgba(255,255,255,0.6)';
+        ctx.shadowBlur = 4;
+        ctx.beginPath();
+        ctx.arc(px, py, sz * 0.65, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else if (p.kind === 'stars') {
+        drawStarShape(ctx, px, py, sz * 1.05, '#ffe066', p.alpha);
+      } else if (p.kind === 'hearts') {
+        drawHeartShape(ctx, px, py, sz * 1.25, p.alpha);
+      } else if (p.kind === 'sparkle') {
+        var twinkle = 0.4 + 0.6 * Math.abs(Math.sin(p.phase));
+        drawStarShape(ctx, px, py, sz * 1.15 * twinkle, '#fff5cc', p.alpha * twinkle);
+      }
+    });
+  }
+
+  function fxLoop() {
+    if (state.fxMode === 'none') {
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      state.fxRafId = null;
+      return;
+    }
+    var w = stageWrap.clientWidth || 640;
+    var h = stageWrap.clientHeight || 480;
+    if (fxCanvas.width !== w || fxCanvas.height !== h) {
+      fxCanvas.width = w; fxCanvas.height = h;
+    }
+    fxCtx.clearRect(0, 0, w, h);
+    state.particles.forEach(function (p) {
+      p.phase += 0.04;
+      p.y += p.vy;
+      p.x += p.vx + Math.sin(p.phase) * 0.0008;
+      if (p.y > 1.06) { p.y = -0.05; p.x = Math.random(); }
+      if (p.x < -0.04) p.x = 1.04;
+      if (p.x > 1.04) p.x = -0.04;
+    });
+    drawFxOnCanvas(fxCtx, w, h);
+    state.fxRafId = requestAnimationFrame(fxLoop);
+  }
+
   // --- Cat Stickers (Multiple / Duplicate Allowed!) ---
   var stickerGrid = document.getElementById('stickerGrid');
   STICKERS.forEach(function (s) {
     var card = document.createElement('div');
     card.className = 'sticker-card';
-    card.setAttribute('data-id', s.id);
     card.innerHTML = '<div class="sticker-count" id="cnt_' + s.id + '">0</div><img src="' + s.src + '" alt="' + s.name + '" /><span>' + s.name + '</span>';
-    card.onclick = function () {
-      addStickerInstance(s);
-    };
+    card.onclick = function () { addStickerInstance(s); };
     stickerGrid.appendChild(card);
   });
 
   function addStickerInstance(meta) {
     var countSame = state.stickers.filter(function (st) { return st.id === meta.id; }).length;
-    var offset = ((state.stickers.length % 5) - 2) * 0.055;
+    var offset = ((state.stickers.length % 5) - 2) * 0.05;
     var inst = {
       uid: state.nextUid++,
       id: meta.id,
@@ -976,16 +993,11 @@
   }
 
   function renderStickersUI() {
-    // Update badge counts
     STICKERS.forEach(function (s) {
       var n = state.stickers.filter(function (st) { return st.id === s.id; }).length;
       var badge = document.getElementById('cnt_' + s.id);
-      if (badge) {
-        badge.textContent = n;
-        badge.classList.toggle('show', n > 0);
-      }
+      if (badge) { badge.textContent = n; badge.classList.toggle('show', n > 0); }
     });
-
     stickerLayer.innerHTML = '';
     state.stickers.forEach(function (st) {
       var el = document.createElement('div');
@@ -1000,24 +1012,15 @@
     });
   }
 
-  // Clicking empty area deselects outline cleanly
   stickerLayer.addEventListener('mousedown', function (e) {
-    if (e.target === stickerLayer) {
-      state.selectedUid = null;
-      renderStickersUI();
-    }
+    if (e.target === stickerLayer) { state.selectedUid = null; renderStickersUI(); }
   });
   stickerLayer.addEventListener('touchstart', function (e) {
-    if (e.target === stickerLayer) {
-      state.selectedUid = null;
-      renderStickersUI();
-    }
+    if (e.target === stickerLayer) { state.selectedUid = null; renderStickersUI(); }
   }, { passive: true });
 
   function attachDrag(el, st) {
-    var dragging = false;
-    var startClientX = 0, startClientY = 0, startX = 0, startY = 0;
-
+    var dragging = false, startClientX = 0, startClientY = 0, startX = 0, startY = 0;
     function getPt(e) {
       if (e.touches && e.touches.length) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
       return { x: e.clientX, y: e.clientY };
@@ -1026,16 +1029,13 @@
       dragging = true;
       state.selectedUid = st.uid;
       sizeSlider.value = Math.round(st.scale * 100);
-      // Highlight selection without rebuilding DOM mid-drag
       var all = stickerLayer.querySelectorAll('.placed-sticker');
       for (var i = 0; i < all.length; i++) all[i].classList.remove('selected');
       el.classList.add('selected');
-
       var pt = getPt(e);
       startClientX = pt.x; startClientY = pt.y;
       startX = st.x; startY = st.y;
-      e.preventDefault();
-      e.stopPropagation();
+      e.preventDefault(); e.stopPropagation();
     }
     function move(e) {
       if (!dragging) return;
@@ -1048,7 +1048,6 @@
       e.preventDefault();
     }
     function up() { dragging = false; }
-
     el.addEventListener('mousedown', down);
     window.addEventListener('mousemove', move);
     window.addEventListener('mouseup', up);
@@ -1078,28 +1077,17 @@
     renderStickersUI();
   };
   document.getElementById('clearAllBtn').onclick = function () {
-    state.stickers = [];
-    state.selectedUid = null;
-    renderStickersUI();
+    state.stickers = []; state.selectedUid = null; renderStickersUI();
   };
 
-  // --- Santa Hat AR Face Tracking (lazy loaded via MediaPipe Tasks Vision) ---
-  function stopSantaAr() {
-    state.santaArOn = false;
-    if (state.arRafId) {
-      cancelAnimationFrame(state.arRafId);
-      state.arRafId = null;
-    }
-    state.arPose = null;
-    arHatEl.classList.remove('visible');
-    arBadge.classList.remove('active');
-    santaArBtn.classList.remove('active');
-    santaArBtn.textContent = '🎅 산타모자 쓰기 (머리 자동 추적)';
+  // --- Multi-Prop 2D AR Face Tracking (MediaPipe FaceLandmarker) ---
+  function anyArEnabled() {
+    return Object.keys(state.arEnabled).some(function (k) { return state.arEnabled[k]; });
   }
 
   function loadFaceLandmarker() {
     if (state.faceLandmarker) return Promise.resolve(state.faceLandmarker);
-    santaNote.textContent = '얼굴 추적 모델을 불러오는 중이에요... (첫 1회만 몇 초 걸려요)';
+    arNote.textContent = '얼굴 추적 모델을 불러오는 중이에요... (첫 1회 몇 초)';
     var modUrl = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs';
     return import(modUrl).then(function (vision) {
       return vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm')
@@ -1112,7 +1100,6 @@
             runningMode: 'VIDEO',
             numFaces: 1
           }).catch(function () {
-            // Fallback to CPU delegate if GPU unavailable
             return vision.FaceLandmarker.createFromOptions(fileset, {
               baseOptions: {
                 modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
@@ -1129,8 +1116,7 @@
     });
   }
 
-  function mapVideoPointToDisplay(vx, vy) {
-    // Accounts for video object-fit: cover inside 4:3 stageWrap AND mirror flip
+  function mapPt(vx, vy) {
     var vw = video.videoWidth || 4;
     var vh = video.videoHeight || 3;
     var cw = stageWrap.clientWidth || 4;
@@ -1138,96 +1124,142 @@
     var vRatio = vw / vh;
     var cRatio = cw / ch;
     var dx = vx, dy = vy;
-    if (vRatio > cRatio) {
-      var scale = vRatio / cRatio;
-      dx = (vx - 0.5) * scale + 0.5;
-    } else {
-      var scaleY = cRatio / vRatio;
-      dy = (vy - 0.5) * scaleY + 0.5;
-    }
+    if (vRatio > cRatio) dx = (vx - 0.5) * (vRatio / cRatio) + 0.5;
+    else dy = (vy - 0.5) * (cRatio / vRatio) + 0.5;
     if (state.mirrored) dx = 1 - dx;
     return { x: dx, y: dy };
   }
 
+  function smoothPose(key, target) {
+    if (!state.arPoses[key]) {
+      state.arPoses[key] = { x: target.x, y: target.y, w: target.w, angle: target.angle };
+    } else {
+      var p = state.arPoses[key], k = 0.36;
+      p.x += (target.x - p.x) * k;
+      p.y += (target.y - p.y) * k;
+      p.w += (target.w - p.w) * k;
+      p.angle += (target.angle - p.angle) * k;
+    }
+    return state.arPoses[key];
+  }
+
   function arLoop() {
-    if (!state.santaArOn) return;
+    if (!anyArEnabled()) {
+      state.arRafId = null;
+      arBadge.classList.remove('active');
+      Object.keys(state.arEnabled).forEach(function (k) {
+        var el = document.getElementById('arProp_' + k);
+        if (el) el.classList.remove('visible');
+      });
+      return;
+    }
     if (state.faceLandmarker && video.readyState >= 2 && video.currentTime !== state.lastVideoTime) {
       state.lastVideoTime = video.currentTime;
       try {
         var res = state.faceLandmarker.detectForVideo(video, performance.now());
         if (res && res.faceLandmarks && res.faceLandmarks.length > 0) {
           var lm = res.faceLandmarks[0];
-          // Landmarks: 10 = forehead top, 152 = chin, 234 = right cheek edge, 454 = left cheek edge, 33/263 = outer eyes
-          var pTop = mapVideoPointToDisplay(lm[10].x, lm[10].y);
-          var pChin = mapVideoPointToDisplay(lm[152].x, lm[152].y);
-          var pL = mapVideoPointToDisplay(lm[234].x, lm[234].y);
-          var pR = mapVideoPointToDisplay(lm[454].x, lm[454].y);
-          var e1 = mapVideoPointToDisplay(lm[33].x, lm[33].y);
-          var e2 = mapVideoPointToDisplay(lm[263].x, lm[263].y);
+          var pTop = mapPt(lm[10].x, lm[10].y);
+          var pChin = mapPt(lm[152].x, lm[152].y);
+          var pL = mapPt(lm[234].x, lm[234].y);
+          var pR = mapPt(lm[454].x, lm[454].y);
+          var e1 = mapPt(lm[33].x, lm[33].y);
+          var e2 = mapPt(lm[263].x, lm[263].y);
+          var nose = mapPt(lm[1].x, lm[1].y);
 
           var faceW = Math.hypot(pR.x - pL.x, pR.y - pL.y);
           var faceH = Math.hypot(pChin.x - pTop.x, pChin.y - pTop.y);
           var angle = Math.atan2(e2.y - e1.y, e2.x - e1.x);
-          // Flip angle normalization so hat always points upward
           if (angle > Math.PI / 2) angle -= Math.PI;
           if (angle < -Math.PI / 2) angle += Math.PI;
 
-          // Position hat brim right across upper forehead
-          var targetW = Math.max(0.16, Math.min(0.85, faceW * 1.48));
-          var lift = faceH * 0.14;
-          var targetX = pTop.x + Math.sin(angle) * lift;
-          var targetY = pTop.y - Math.cos(angle) * lift;
+          var targets = {
+            santa_hat: {
+              x: pTop.x + Math.sin(angle) * (faceH * 0.14),
+              y: pTop.y - Math.cos(angle) * (faceH * 0.14),
+              w: Math.max(0.16, Math.min(0.86, faceW * 1.48)),
+              angle: angle,
+              oy: 80
+            },
+            glasses: {
+              x: (e1.x + e2.x) / 2,
+              y: (e1.y + e2.y) / 2,
+              w: Math.max(0.12, Math.min(0.68, faceW * 1.02)),
+              angle: angle,
+              oy: 50
+            },
+            rudolph: {
+              x: nose.x,
+              y: nose.y,
+              w: Math.max(0.045, Math.min(0.24, faceW * 0.24)),
+              angle: angle,
+              oy: 50
+            },
+            cat_whiskers: {
+              x: nose.x,
+              y: nose.y + Math.cos(angle) * (faceH * 0.03),
+              w: Math.max(0.16, Math.min(0.75, faceW * 1.15)),
+              angle: angle,
+              oy: 35
+            }
+          };
 
-          if (!state.arPose) {
-            state.arPose = { x: targetX, y: targetY, w: targetW, angle: angle };
-          } else {
-            var k = 0.35; // smooth damping
-            state.arPose.x += (targetX - state.arPose.x) * k;
-            state.arPose.y += (targetY - state.arPose.y) * k;
-            state.arPose.w += (targetW - state.arPose.w) * k;
-            state.arPose.angle += (angle - state.arPose.angle) * k;
-          }
-
-          arHatEl.style.width = (state.arPose.w * 100) + '%';
-          arHatEl.style.left = (state.arPose.x * 100) + '%';
-          arHatEl.style.top = (state.arPose.y * 100) + '%';
-          arHatEl.style.transform = 'translate(-50%, -78%) rotate(' + (state.arPose.angle * 180 / Math.PI) + 'deg)';
-          arHatEl.classList.add('visible');
+          Object.keys(targets).forEach(function (k) {
+            var el = document.getElementById('arProp_' + k);
+            if (!state.arEnabled[k]) {
+              if (el) el.classList.remove('visible');
+              return;
+            }
+            var sp = smoothPose(k, targets[k]);
+            el.style.width = (sp.w * 100) + '%';
+            el.style.left = (sp.x * 100) + '%';
+            el.style.top = (sp.y * 100) + '%';
+            el.style.transform = 'translate(-50%, -' + targets[k].oy + '%) rotate(' + (sp.angle * 180 / Math.PI) + 'deg)';
+            el.classList.add('visible');
+          });
         } else {
-          arHatEl.classList.remove('visible');
+          Object.keys(state.arEnabled).forEach(function (k) {
+            var el = document.getElementById('arProp_' + k);
+            if (el) el.classList.remove('visible');
+          });
         }
       } catch (e) {}
     }
     state.arRafId = requestAnimationFrame(arLoop);
   }
 
-  santaArBtn.onclick = function () {
-    if (state.santaArOn) {
-      stopSantaAr();
-      santaNote.textContent = '얼굴 추적 산타모자가 꺼졌어요.';
-      return;
-    }
-    if (state.faceLoading) return;
-    state.faceLoading = true;
-    santaArBtn.textContent = '⏳ 얼굴 추적 불러오는 중...';
-
-    loadFaceLandmarker()
-      .then(function () {
-        state.faceLoading = false;
-        state.santaArOn = true;
-        santaArBtn.classList.add('active');
-        santaArBtn.textContent = '🎅 산타모자 끄기 (추적 중)';
-        arBadge.classList.add('active');
-        santaNote.textContent = '얼굴을 카메라에 비추면 산타모자가 자동으로 따라가요!';
-        arLoop();
-      })
-      .catch(function () {
-        state.faceLoading = false;
-        santaArBtn.textContent = '🎅 산타모자 쓰기 (수동 스티커로 추가)';
-        santaNote.textContent = '이 기기에서는 실시간 추적이 어려워 손가락으로 움직이는 스티커로 추가했어요!';
-        addStickerInstance(SANTA_HAT_META);
-      });
-  };
+  var accBtns = document.querySelectorAll('#accGrid .acc-btn');
+  for (var a = 0; a < accBtns.length; a++) {
+    (function (btn) {
+      btn.onclick = function () {
+        var id = btn.getAttribute('data-acc');
+        if (state.arEnabled[id]) {
+          state.arEnabled[id] = false;
+          btn.classList.remove('active');
+          var el = document.getElementById('arProp_' + id);
+          if (el) el.classList.remove('visible');
+          if (!anyArEnabled()) arBadge.classList.remove('active');
+          return;
+        }
+        if (state.faceLoading) return;
+        state.faceLoading = true;
+        loadFaceLandmarker()
+          .then(function () {
+            state.faceLoading = false;
+            state.arEnabled[id] = true;
+            btn.classList.add('active');
+            arBadge.classList.add('active');
+            arNote.textContent = '얼굴을 움직이면 소품이 따라가요! (여러 개 동시에 가능)';
+            if (!state.arRafId) arLoop();
+          })
+          .catch(function () {
+            state.faceLoading = false;
+            arNote.textContent = '이 기기는 실시간 추적이 어려워 손가락 이동 스티커로 추가했어요!';
+            addStickerInstance(ACC_LIST[id]);
+          });
+      };
+    })(accBtns[a]);
+  }
 
   // --- Controls ---
   function bindChipGroup(id, cb) {
@@ -1244,10 +1276,7 @@
     }
   }
 
-  bindChipGroup('timerGroup', function (v) {
-    state.timerSec = parseInt(v, 10);
-    updateShotLabels();
-  });
+  bindChipGroup('timerGroup', function (v) { state.timerSec = parseInt(v, 10); updateShotLabels(); });
   bindChipGroup('layoutGroup', function (v) { state.layout = v; });
   bindChipGroup('frameGroup', function (v) { state.frameKey = v; });
   bindChipGroup('filterGroup', function (v) {
@@ -1255,6 +1284,11 @@
     if (v === 'warm') video.style.filter = 'sepia(0.22) contrast(1.06) brightness(1.03) saturate(1.08)';
     else if (v === 'bw') video.style.filter = 'grayscale(1) contrast(1.08)';
     else video.style.filter = 'none';
+  });
+  bindChipGroup('fxGroup', function (v) {
+    state.fxMode = v;
+    initParticles(v);
+    if (v !== 'none' && !state.fxRafId) fxLoop();
   });
 
   mirrorBtn.onclick = function () {
@@ -1287,11 +1321,8 @@
       var el = thumbEls[i];
       el.classList.toggle('active-shot', i === state.activeShot);
       el.classList.toggle('filled', !!state.shots[i]);
-      if (state.shots[i]) {
-        el.innerHTML = '<img src="' + state.shots[i] + '" alt="' + (i + 1) + '컷" /><span class="thumb-num">' + (i + 1) + '</span>';
-      } else {
-        el.innerHTML = '<span class="thumb-num">' + (i + 1) + '</span>' + (i + 1) + '컷';
-      }
+      if (state.shots[i]) el.innerHTML = '<img src="' + state.shots[i] + '" alt="" /><span class="thumb-num">' + (i + 1) + '</span>';
+      else el.innerHTML = '<span class="thumb-num">' + (i + 1) + '</span>' + (i + 1) + '컷';
     }
     updateShotLabels();
   }
@@ -1299,21 +1330,12 @@
   function drawCover(ctx, src, targetW, targetH, mirror) {
     var sw = src.videoWidth || src.naturalWidth || targetW;
     var sh = src.videoHeight || src.naturalHeight || targetH;
-    var sRatio = sw / sh;
-    var tRatio = targetW / targetH;
+    var sRatio = sw / sh, tRatio = targetW / targetH;
     var sx = 0, sy = 0, sWidth = sw, sHeight = sh;
-    if (sRatio > tRatio) {
-      sWidth = sh * tRatio;
-      sx = (sw - sWidth) / 2;
-    } else {
-      sHeight = sw / tRatio;
-      sy = (sh - sHeight) / 2;
-    }
+    if (sRatio > tRatio) { sWidth = sh * tRatio; sx = (sw - sWidth) / 2; }
+    else { sHeight = sw / tRatio; sy = (sh - sHeight) / 2; }
     ctx.save();
-    if (mirror) {
-      ctx.translate(targetW, 0);
-      ctx.scale(-1, 1);
-    }
+    if (mirror) { ctx.translate(targetW, 0); ctx.scale(-1, 1); }
     ctx.drawImage(src, sx, sy, sWidth, sHeight, 0, 0, targetW, targetH);
     ctx.restore();
   }
@@ -1336,8 +1358,8 @@
     ctx.putImageData(imgData, 0, 0);
   }
 
+  var AR_PIVOTS = { santa_hat: 0.80, glasses: 0.50, rudolph: 0.50, cat_whiskers: 0.35 };
   function drawStickersOnCanvas(ctx, cw, ch) {
-    // Draw all placed cat / manual stickers in order
     state.stickers.forEach(function (st) {
       var img = stickerImages[st.id];
       if (!img || !img.complete || !img.naturalWidth) return;
@@ -1352,24 +1374,22 @@
       ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
       ctx.restore();
     });
-
-    // Draw face-tracked AR Santa hat if visible
-    if (state.santaArOn && state.arPose) {
-      var hatImg = stickerImages['santa_hat'];
-      if (hatImg && hatImg.complete && hatImg.naturalWidth) {
-        var hw = cw * state.arPose.w;
-        var hh = hw * (hatImg.naturalHeight / hatImg.naturalWidth);
-        ctx.save();
-        ctx.translate(cw * state.arPose.x, ch * state.arPose.y);
-        ctx.rotate(state.arPose.angle);
-        ctx.shadowColor = 'rgba(0,0,0,0.35)';
-        ctx.shadowBlur = 14;
-        ctx.shadowOffsetY = 5;
-        // Align brim pivot (50%, 78%) matching CSS transform-origin
-        ctx.drawImage(hatImg, -hw * 0.5, -hh * 0.78, hw, hh);
-        ctx.restore();
-      }
-    }
+    Object.keys(state.arEnabled).forEach(function (k) {
+      if (!state.arEnabled[k] || !state.arPoses[k]) return;
+      var img = stickerImages[k];
+      if (!img || !img.complete || !img.naturalWidth) return;
+      var p = state.arPoses[k];
+      var pw = cw * p.w;
+      var ph = pw * (img.naturalHeight / img.naturalWidth);
+      ctx.save();
+      ctx.translate(cw * p.x, ch * p.y);
+      ctx.rotate(p.angle);
+      ctx.shadowColor = 'rgba(0,0,0,0.28)';
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 4;
+      ctx.drawImage(img, -pw * 0.5, -ph * (AR_PIVOTS[k] || 0.5), pw, ph);
+      ctx.restore();
+    });
   }
 
   function captureSingleFrame(idx) {
@@ -1379,6 +1399,7 @@
     var ctx = c.getContext('2d');
     drawCover(ctx, video, cw, ch, state.mirrored);
     applyFilterToCanvas(ctx, cw, ch, state.filterKey);
+    drawFxOnCanvas(ctx, cw, ch);
     drawStickersOnCanvas(ctx, cw, ch);
 
     beep(920, 110);
@@ -1404,11 +1425,7 @@
     var left = sec;
     countdownOverlay.classList.add('active');
     function tick() {
-      if (left <= 0) {
-        countdownOverlay.classList.remove('active');
-        onDone();
-        return;
-      }
+      if (left <= 0) { countdownOverlay.classList.remove('active'); onDone(); return; }
       countdownNum.textContent = left;
       countdownNum.style.animation = 'none';
       void countdownNum.offsetWidth;
@@ -1422,18 +1439,22 @@
 
   shootOneBtn.onclick = function () {
     if (state.shooting) return;
-    if (!state.stream) {
-      startCamera();
-      return;
-    }
+    if (!state.stream) { startCamera(); return; }
     state.shooting = true;
     shootOneBtn.disabled = true;
     var idx = state.activeShot;
+
+    // Expand camera into FULLSCREEN FOCUS MODE so user sees themselves huge while posing!
+    stageWrap.classList.add('focus-mode');
+
     runCountdown(state.timerSec, function () {
       captureSingleFrame(idx);
-      state.shooting = false;
-      shootOneBtn.disabled = false;
-      advanceAfterShot();
+      setTimeout(function () {
+        stageWrap.classList.remove('focus-mode');
+        state.shooting = false;
+        shootOneBtn.disabled = false;
+        advanceAfterShot();
+      }, 360);
     });
   };
 
@@ -1453,42 +1474,28 @@
     var canvas = document.getElementById('stripCanvas');
     var pad = 34, gap = 22, footerH = 110;
     var sw, sh, cw, ch;
-
     if (state.layout === '1x4') {
-      sw = 560; sh = 420;
-      cw = sw + pad * 2;
-      ch = pad + sh * 4 + gap * 3 + footerH;
+      sw = 560; sh = 420; cw = sw + pad * 2; ch = pad + sh * 4 + gap * 3 + footerH;
     } else {
-      sw = 520; sh = 390;
-      cw = pad * 2 + sw * 2 + gap;
-      ch = pad + sh * 2 + gap + footerH;
+      sw = 520; sh = 390; cw = pad * 2 + sw * 2 + gap; ch = pad + sh * 2 + gap + footerH;
     }
-
     canvas.width = cw; canvas.height = ch;
     var ctx = canvas.getContext('2d');
-    ctx.fillStyle = f.bg;
-    ctx.fillRect(0, 0, cw, ch);
-    ctx.strokeStyle = f.border;
-    ctx.lineWidth = 4;
-    ctx.strokeRect(2, 2, cw - 4, ch - 4);
+    ctx.fillStyle = f.bg; ctx.fillRect(0, 0, cw, ch);
+    ctx.strokeStyle = f.border; ctx.lineWidth = 4; ctx.strokeRect(2, 2, cw - 4, ch - 4);
 
     var loaded = 0;
     function finishIfReady() {
       loaded++;
       if (loaded < 4) return;
-
-      ctx.fillStyle = f.text;
-      ctx.textAlign = 'center';
+      ctx.fillStyle = f.text; ctx.textAlign = 'center';
       ctx.font = '900 32px -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif';
       ctx.fillText('NYANGSTAY CAT CAFE', cw / 2, ch - 52);
-
       ctx.fillStyle = f.sub;
       ctx.font = '700 18px -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif';
       ctx.fillText(getTodayString() + '  ·  GWANGJU', cw / 2, ch - 22);
-
       state.resultDataUrl = canvas.toDataURL('image/png');
       resultImg.src = state.resultDataUrl;
-
       qrBox.classList.remove('active');
       shootView.classList.add('hidden');
       resultView.classList.add('active');
@@ -1516,9 +1523,7 @@
     var a = document.createElement('a');
     a.href = state.resultDataUrl;
     a.download = 'nyangstay-' + getTodayString().replace(/\./g, '') + '.png';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
   };
 
   document.getElementById('retakeAllBtn').onclick = function () {
@@ -1532,51 +1537,37 @@
   document.getElementById('makeQrBtn').onclick = function () {
     if (!state.resultDataUrl) return;
     qrBox.classList.add('active');
-    qrLink.textContent = '';
-    qrLink.href = '#';
-
+    qrLink.textContent = ''; qrLink.href = '#';
     if (!state.imgbbKey) {
       qrImg.style.display = 'none';
       qrStatus.innerHTML = '아직 QR 업로드 키가 설정되지 않았어요.<br>오른쪽 위 <strong>⚙️ QR 설정</strong>에 무료 ImgBB API 키를 넣어 주세요.';
       return;
     }
-
     qrImg.style.display = 'none';
     qrStatus.textContent = '임시 링크를 만들고 QR 코드를 생성 중이에요...';
-
     var base64 = state.resultDataUrl.replace(/^data:image\/png;base64,/, '');
     var form = new FormData();
     form.append('image', base64);
     form.append('expiration', '86400');
-
-    fetch('https://api.imgbb.com/1/upload?key=' + encodeURIComponent(state.imgbbKey), {
-      method: 'POST',
-      body: form
-    })
-    .then(function (r) { return r.json(); })
-    .then(function (json) {
-      if (!json || !json.success || !json.data || !json.data.url) throw new Error('upload failed');
-      var url = json.data.url;
-      qrImg.src = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=8&data=' + encodeURIComponent(url);
-      qrImg.style.display = 'block';
-      qrStatus.textContent = '카메라로 QR을 비추면 사진이 열려요! (24시간 뒤 자동 삭제)';
-      qrLink.href = url;
-      qrLink.textContent = url;
-    })
-    .catch(function () {
-      qrStatus.textContent = '업로드에 실패했어요. API 키와 와이파이 상태를 확인해 주세요.';
-    });
+    fetch('https://api.imgbb.com/1/upload?key=' + encodeURIComponent(state.imgbbKey), { method: 'POST', body: form })
+      .then(function (r) { return r.json(); })
+      .then(function (json) {
+        if (!json || !json.success || !json.data || !json.data.url) throw new Error('upload failed');
+        var url = json.data.url;
+        qrImg.src = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=8&data=' + encodeURIComponent(url);
+        qrImg.style.display = 'block';
+        qrStatus.textContent = '카메라로 QR을 비추면 사진이 열려요! (24시간 뒤 자동 삭제)';
+        qrLink.href = url; qrLink.textContent = url;
+      })
+      .catch(function () {
+        qrStatus.textContent = '업로드에 실패했어요. API 키와 와이파이 상태를 확인해 주세요.';
+      });
   };
 
   var modal = document.getElementById('settingsModal');
   var keyInput = document.getElementById('imgbbKeyInput');
-  document.getElementById('openSettingsBtn').onclick = function () {
-    keyInput.value = state.imgbbKey;
-    modal.classList.add('active');
-  };
-  document.getElementById('closeSettingsBtn').onclick = function () {
-    modal.classList.remove('active');
-  };
+  document.getElementById('openSettingsBtn').onclick = function () { keyInput.value = state.imgbbKey; modal.classList.add('active'); };
+  document.getElementById('closeSettingsBtn').onclick = function () { modal.classList.remove('active'); };
   document.getElementById('saveSettingsBtn').onclick = function () {
     state.imgbbKey = (keyInput.value || '').trim();
     localStorage.setItem('nyangstay_imgbb_key', state.imgbbKey);
