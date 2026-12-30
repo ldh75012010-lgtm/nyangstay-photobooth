@@ -732,7 +732,15 @@
     { id: 'hyegyo_snowball', name: '혜교 눈덩이', src: 'stickers/hyegyo_snowball.png', x: 0.24, y: 0.72, scale: 0.44 },
     { id: 'daeun_tree', name: '대운이 트리', src: 'stickers/daeun_tree.png', x: 0.80, y: 0.68, scale: 0.34 },
     { id: 'bandal_lights', name: '반달이 전구', src: 'stickers/bandal_lights.png', x: 0.78, y: 0.72, scale: 0.42 },
-    { id: 'hyegyo_gift', name: '혜교 선물', src: 'stickers/hyegyo_gift.png', x: 0.72, y: 0.80, scale: 0.42 }
+    { id: 'hyegyo_gift', name: '혜교 선물', src: 'stickers/hyegyo_gift.png', x: 0.72, y: 0.80, scale: 0.42 },
+    { id: 'whisky', name: '한잔해 위스키', src: 'stickers/whisky.png', x: 0.76, y: 0.72, scale: 0.42 },
+    { id: 'spiderman', name: '스파이더맨', src: 'stickers/spiderman.png', x: 0.78, y: 0.36, scale: 0.36 },
+    { id: 'xmas_scarf', name: '목도리 삼색이', src: 'stickers/xmas_scarf.png', x: 0.76, y: 0.72, scale: 0.42 },
+    { id: 'close_cheese', name: '초근접 치즈냥', src: 'stickers/close_cheese.png', x: 0.74, y: 0.74, scale: 0.42 },
+    { id: 'snapback_aegi', name: '스냅백 애기', src: 'stickers/snapback_aegi.png', x: 0.76, y: 0.74, scale: 0.42 },
+    { id: 'tree_duo', name: '트리 투샷', src: 'stickers/tree_duo.png', x: 0.74, y: 0.70, scale: 0.46 },
+    { id: 'santa_bok_dae', name: '복운+대운 산타', src: 'stickers/santa_bok_dae.png', x: 0.74, y: 0.72, scale: 0.44 },
+    { id: 'cheese_pot', name: '냄비 치즈냥', src: 'stickers/cheese_pot.png', x: 0.76, y: 0.76, scale: 0.42 }
   ];
 
   var ACC_LIST = {
@@ -857,15 +865,19 @@
       else onError(lastErr);
     };
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false })
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false })
         .then(onStream)
-        .catch(function (e1) {
-          return navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false })
+        .catch(function (e0) {
+          return navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false })
             .then(onStream)
-            .catch(function (e2) {
-              return navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+            .catch(function (e1) {
+              return navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false })
                 .then(onStream)
-                .catch(function (e3) { tryLegacy(e3 || e2 || e1); });
+                .catch(function (e2) {
+                  return navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+                    .then(onStream)
+                    .catch(function (e3) { tryLegacy(e3 || e2 || e1 || e0); });
+                });
             });
         });
     } else {
