@@ -115,6 +115,17 @@
     box-shadow: inset 0 0 24px rgba(0,0,0,0.75);
     touch-action: none;
   }
+  /* Compact vertical fit on short landscape tablets (e.g. 뇌새김 패드) */
+  @media (max-height: 680px) and (min-width: 520px) {
+    .app { padding: 6px 8px 10px; }
+    .brand-bar { padding: 5px 10px; margin-bottom: 6px; }
+    .stage-wrap:not(.focus-mode) { height: calc(100vh - 220px); min-height: 220px; aspect-ratio: auto; }
+    .thumbs-row { margin-top: 6px; gap: 5px; }
+    .shutter-row { margin-top: 6px; }
+    .btn-shutter { padding: 9px 12px; font-size: 14px; }
+    .ctrl-col { max-height: calc(100vh - 64px); }
+  }
+
   .stage-wrap.focus-mode {
     position: fixed;
     inset: 0;
@@ -813,19 +824,30 @@
         camStatus.classList.add('hidden');
       };
     };
-    var onError = function () {
+    var onError = function (err) {
+      var info = (err && (err.name || err.message)) ? ((err.name || '') + (err.message ? ': ' + err.message : '')) : '알 수 없음';
       camStatus.classList.remove('hidden');
-      camStatusText.innerHTML = '카메라를 열 수 없어요.<br>브라우저 카메라 허용을 눌러 주시거나<br>아래에서 사진을 직접 골라 넣으세요.';
+      camStatusText.innerHTML = '카메라를 열 수 없어요.<br><small style="color:#ffd43b;">(' + info + ')</small><br>주소창 왼쪽 <strong>🔒 자물쇠</strong>에서 카메라 허용을 확인해 주세요.';
     };
-    var constraints = { video: { facingMode: 'user', width: { ideal: 960 }, height: { ideal: 720 } }, audio: false };
-    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-      navigator.mediaDevices.getUserMedia(constraints).then(onStream).catch(function () {
-        navigator.mediaDevices.getUserMedia({ video: true, audio: false }).then(onStream).catch(onError);
-      });
-    } else {
+    var tryLegacy = function (lastErr) {
       var legacy = navigator.getUserMedia || navigator.webkitGetUserMedia || navigator.mozGetUserMedia;
       if (legacy) legacy.call(navigator, { video: true, audio: false }, onStream, onError);
-      else onError();
+      else onError(lastErr);
+    };
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false })
+        .then(onStream)
+        .catch(function (e1) {
+          return navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false })
+            .then(onStream)
+            .catch(function (e2) {
+              return navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+                .then(onStream)
+                .catch(function (e3) { tryLegacy(e3 || e2 || e1); });
+            });
+        });
+    } else {
+      tryLegacy(null);
     }
   }
   document.getElementById('retryCamBtn').onclick = startCamera;
