@@ -13,9 +13,7 @@
     --metal-2: #b9c0c7;
     --metal-3: #d8dde2;
     --metal-4: #7f8790;
-    --accent-red: #c93b2b;
     --cream: #faf6ee;
-    --ink: #241914;
   }
 
   * {
@@ -48,7 +46,6 @@
     padding: 14px 12px 28px;
   }
 
-  /* Header metal nameplate */
   .brand-bar {
     display: flex;
     align-items: center;
@@ -87,10 +84,10 @@
     font-weight: 700;
     cursor: pointer;
     box-shadow: inset 0 1px 0 #fff;
+    white-space: nowrap;
   }
   .icon-btn:active { transform: scale(0.97); }
 
-  /* Two-column layout on landscape tablets */
   .workspace {
     display: flex;
     flex-wrap: wrap;
@@ -106,7 +103,6 @@
     min-width: 260px;
   }
 
-  /* Wood framed stage */
   .panel {
     background: rgba(24, 15, 10, 0.72);
     border: 2px solid rgba(255, 232, 200, 0.18);
@@ -126,11 +122,6 @@
     box-shadow: inset 0 0 24px rgba(0,0,0,0.75);
     touch-action: none;
   }
-  .stage-wrap.ratio-portrait {
-    aspect-ratio: 3 / 4;
-    max-height: 460px;
-    margin: 0 auto;
-  }
 
   #video {
     position: absolute;
@@ -140,16 +131,14 @@
     object-fit: cover;
     transform-origin: center;
   }
-  #video.mirrored {
-    transform: scaleX(-1);
-  }
+  #video.mirrored { transform: scaleX(-1); }
 
-  /* Placed sticker overlay inside live camera */
   .sticker-layer {
     position: absolute;
     inset: 0;
     pointer-events: auto;
     overflow: hidden;
+    z-index: 4;
   }
   .placed-sticker {
     position: absolute;
@@ -157,6 +146,12 @@
     transform-origin: center center;
     filter: drop-shadow(0 6px 10px rgba(0,0,0,0.45));
     touch-action: none;
+    border: 2px dashed transparent;
+    border-radius: 8px;
+  }
+  .placed-sticker.selected {
+    border-color: rgba(255, 212, 59, 0.9);
+    background: rgba(255, 212, 59, 0.08);
   }
   .placed-sticker:active { cursor: grabbing; }
   .placed-sticker img {
@@ -166,7 +161,22 @@
     pointer-events: none;
   }
 
-  /* Camera overlays */
+  /* AR Santa Hat layer (face tracked) */
+  .ar-hat-el {
+    position: absolute;
+    pointer-events: none;
+    transform-origin: 50% 78%;
+    filter: drop-shadow(0 6px 12px rgba(0,0,0,0.45));
+    z-index: 5;
+    display: none;
+  }
+  .ar-hat-el.visible { display: block; }
+  .ar-hat-el img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
   .cam-status {
     position: absolute;
     inset: 0;
@@ -178,7 +188,7 @@
     padding: 20px;
     text-align: center;
     background: rgba(18, 12, 9, 0.88);
-    z-index: 6;
+    z-index: 8;
     font-size: 14px;
     line-height: 1.5;
   }
@@ -222,6 +232,20 @@
     z-index: 7;
     border: 1px solid rgba(255,255,255,0.25);
   }
+  .ar-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(190, 42, 34, 0.88);
+    color: #fff;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 800;
+    z-index: 7;
+    display: none;
+  }
+  .ar-badge.active { display: block; }
 
   .flash-overlay {
     position: absolute;
@@ -231,15 +255,12 @@
     pointer-events: none;
     z-index: 12;
   }
-  .flash-overlay.flash {
-    animation: flashAnim 0.35s ease-out;
-  }
+  .flash-overlay.flash { animation: flashAnim 0.35s ease-out; }
   @keyframes flashAnim {
     0% { opacity: 0.95; }
     100% { opacity: 0; }
   }
 
-  /* 4-shot thumbnail row */
   .thumbs-row {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -261,19 +282,9 @@
     font-weight: 700;
     cursor: pointer;
   }
-  .thumb-slot.active-shot {
-    border-style: solid;
-    border-color: #ffd43b;
-  }
-  .thumb-slot.filled {
-    border-style: solid;
-    border-color: rgba(255,255,255,0.65);
-  }
-  .thumb-slot img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
+  .thumb-slot.active-shot { border-style: solid; border-color: #ffd43b; }
+  .thumb-slot.filled { border-style: solid; border-color: rgba(255,255,255,0.65); }
+  .thumb-slot img { width: 100%; height: 100%; object-fit: cover; }
   .thumb-num {
     position: absolute;
     top: 3px;
@@ -286,7 +297,6 @@
     border-radius: 4px;
   }
 
-  /* Shutter row */
   .shutter-row {
     display: flex;
     gap: 8px;
@@ -305,14 +315,8 @@
     cursor: pointer;
     letter-spacing: 0.02em;
   }
-  .btn-shutter:active {
-    transform: translateY(3px);
-    box-shadow: 0 2px 0 #741a10;
-  }
-  .btn-shutter:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
+  .btn-shutter:active { transform: translateY(3px); box-shadow: 0 2px 0 #741a10; }
+  .btn-shutter:disabled { opacity: 0.5; cursor: not-allowed; }
   .btn-sub {
     border: 1.5px solid rgba(255,255,255,0.28);
     border-radius: 12px;
@@ -322,13 +326,11 @@
     font-size: 13px;
     font-weight: 700;
     cursor: pointer;
+    white-space: nowrap;
   }
   .btn-sub:active { transform: scale(0.97); }
 
-  /* Controls panel */
-  .section {
-    margin-bottom: 12px;
-  }
+  .section { margin-bottom: 12px; }
   .section:last-child { margin-bottom: 0; }
   .section-label {
     font-size: 12px;
@@ -340,11 +342,7 @@
     justify-content: space-between;
     align-items: center;
   }
-  .chip-group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
+  .chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
   .chip {
     flex: 1 1 auto;
     min-width: 58px;
@@ -364,7 +362,6 @@
     border-color: #faf6ee;
     box-shadow: 0 2px 8px rgba(0,0,0,0.3);
   }
-
   .swatch-dot {
     display: inline-block;
     width: 11px;
@@ -375,7 +372,35 @@
     border: 1px solid rgba(0,0,0,0.25);
   }
 
-  /* Cat stickers grid */
+  /* Santa AR toggle button */
+  .santa-toggle-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    background: rgba(168, 38, 32, 0.42);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .santa-toggle-btn.active {
+    background: linear-gradient(180deg, #d93b30, #9d231b);
+    border-color: #ffd43b;
+    box-shadow: 0 0 12px rgba(255, 212, 59, 0.35);
+  }
+  .santa-note {
+    font-size: 11px;
+    color: #f3dec1;
+    margin-top: 5px;
+    line-height: 1.4;
+    min-height: 14px;
+  }
+
   .sticker-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -388,14 +413,12 @@
     padding: 6px 4px 5px;
     text-align: center;
     cursor: pointer;
+    position: relative;
   }
-  .sticker-card.active {
-    background: rgba(255, 224, 102, 0.22);
-    border-color: #ffd43b;
-  }
+  .sticker-card:active { transform: scale(0.96); }
   .sticker-card img {
     width: 100%;
-    height: 68px;
+    height: 66px;
     object-fit: contain;
     display: block;
     margin: 0 auto 3px;
@@ -409,18 +432,36 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  .sticker-count {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #ffd43b;
+    color: #241914;
+    font-size: 10px;
+    font-weight: 900;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .sticker-count.show { display: flex; }
 
   .sticker-tools {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     margin-top: 8px;
-    background: rgba(0,0,0,0.25);
+    background: rgba(0,0,0,0.28);
     padding: 8px 10px;
     border-radius: 10px;
   }
   .sticker-tools input[type="range"] {
-    flex: 1;
+    flex: 1 1 90px;
     accent-color: #ffd43b;
   }
   .mini-btn {
@@ -432,17 +473,16 @@
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
+    white-space: nowrap;
+  }
+  .mini-btn.danger {
+    background: rgba(190, 42, 34, 0.45);
+    border-color: rgba(255, 160, 150, 0.45);
   }
 
-  /* Discharge slot modal / result view */
-  .result-view {
-    display: none;
-    margin-top: 10px;
-  }
-  .result-view.active {
-    display: block;
-  }
-
+  /* Discharge result view */
+  .result-view { display: none; margin-top: 10px; }
+  .result-view.active { display: block; }
   .booth-chute-box {
     max-width: 680px;
     margin: 0 auto;
@@ -455,8 +495,6 @@
     box-shadow: 0 18px 40px rgba(0,0,0,0.5), inset 0 2px 0 rgba(255,255,255,0.12);
     text-align: center;
   }
-
-  /* Brushed metal delivery slot matching wrapup_mag reference */
   .metal-slot-plate {
     position: relative;
     max-width: 420px;
@@ -482,7 +520,6 @@
     border: 1.5px solid #3f444a;
     box-shadow: inset 0 4px 8px rgba(0,0,0,0.95);
   }
-
   .strip-drop-zone {
     max-width: 390px;
     margin: -8px auto 0;
@@ -500,9 +537,7 @@
     transform: translateY(-108%);
     transition: transform 1.6s cubic-bezier(0.22, 0.9, 0.32, 1);
   }
-  .strip-paper.delivered {
-    transform: translateY(0%);
-  }
+  .strip-paper.delivered { transform: translateY(0%); }
   .strip-paper img {
     display: block;
     max-width: 100%;
@@ -532,7 +567,6 @@
   .btn-qr { background: #ffd43b; color: #1f1a06; }
   .btn-retake { background: rgba(255,255,255,0.16); color: #fff; border: 1.5px solid rgba(255,255,255,0.35); }
 
-  /* QR card */
   .qr-box {
     display: none;
     margin: 14px auto 0;
@@ -544,20 +578,9 @@
     box-shadow: 0 10px 24px rgba(0,0,0,0.4);
   }
   .qr-box.active { display: block; }
-  .qr-box img {
-    width: 190px;
-    height: 190px;
-    display: block;
-    margin: 8px auto;
-  }
-  .qr-box small {
-    display: block;
-    font-size: 11px;
-    color: #666;
-    line-height: 1.4;
-  }
+  .qr-box img { width: 190px; height: 190px; display: block; margin: 8px auto; }
+  .qr-box small { display: block; font-size: 11px; color: #666; line-height: 1.4; }
 
-  /* Settings modal */
   .modal-bg {
     position: fixed;
     inset: 0;
@@ -590,11 +613,7 @@
     user-select: text;
     -webkit-user-select: text;
   }
-  .modal-btns {
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-  }
+  .modal-btns { display: flex; justify-content: flex-end; gap: 8px; }
   .hidden { display: none !important; }
   .file-fallback {
     display: inline-block;
@@ -612,7 +631,6 @@
 </head>
 <body>
 <div class="app">
-  <!-- Brushed metal header -->
   <div class="brand-bar">
     <div class="brand-title">
       <strong>NYANGSTAY PHOTO BOOTH</strong>
@@ -621,13 +639,14 @@
     <button class="icon-btn" id="openSettingsBtn" type="button">⚙️ QR 설정</button>
   </div>
 
-  <!-- Shoot screen -->
   <div id="shootView" class="workspace">
     <div class="cam-col panel">
       <div class="stage-wrap" id="stageWrap">
         <video id="video" autoplay playsinline muted class="mirrored"></video>
         <div class="sticker-layer" id="stickerLayer"></div>
-        <div class="shot-badge" id="shotBadge">컷 1 / 4 대기 중</div>
+        <div class="ar-hat-el" id="arHatEl"><img src="stickers/santa_hat.png" alt="산타모자" /></div>
+        <div class="shot-badge" id="shotBadge">컷 1 / 4</div>
+        <div class="ar-badge" id="arBadge">🎅 얼굴 추적 ON</div>
         <div class="countdown-overlay" id="countdownOverlay">
           <div class="countdown-num" id="countdownNum">3</div>
         </div>
@@ -648,8 +667,8 @@
       </div>
 
       <div class="shutter-row">
-        <button class="btn-shutter" id="startBtn" type="button">📸 4컷 촬영 시작 (3초)</button>
-        <button class="btn-sub" id="singleBtn" type="button">이 컷만</button>
+        <button class="btn-shutter" id="shootOneBtn" type="button">📸 1컷 찍기 (3초)</button>
+        <button class="btn-sub hidden" id="finishBtn" type="button">결과 보기</button>
         <button class="btn-sub" id="mirrorBtn" type="button">반전 ON</button>
       </div>
     </div>
@@ -691,16 +710,23 @@
       </div>
 
       <div class="section">
+        <div class="section-label"><span>🎅 얼굴 추적 산타모자</span></div>
+        <button class="santa-toggle-btn" id="santaArBtn" type="button">🎅 산타모자 쓰기 (머리 자동 추적)</button>
+        <div class="santa-note" id="santaNote">누르면 머리 움직임·기울기를 따라가요 (미지원 기기는 손가락 이동으로 전환).</div>
+      </div>
+
+      <div class="section">
         <div class="section-label">
-          <span>함께 찍을 고양이 선택</span>
-          <span style="font-size:11px; color:#ffd43b; font-weight:700;">드래그로 이동</span>
+          <span>고양이 추가 (중복 가능)</span>
+          <span style="font-size:11px; color:#ffd43b; font-weight:700;">누를 때마다 추가</span>
         </div>
         <div class="sticker-grid" id="stickerGrid"></div>
         <div class="sticker-tools">
           <span style="font-size:11px; font-weight:700;">크기</span>
-          <input type="range" id="sizeSlider" min="18" max="72" value="44" />
+          <input type="range" id="sizeSlider" min="16" max="76" value="42" />
           <button class="mini-btn" id="flipStickerBtn" type="button">↔ 좌우</button>
-          <button class="mini-btn" id="clearStickerBtn" type="button">빼기</button>
+          <button class="mini-btn" id="removeSelectedBtn" type="button">선택 빼기</button>
+          <button class="mini-btn danger" id="clearAllBtn" type="button">전체 빼기</button>
         </div>
       </div>
     </div>
@@ -745,7 +771,7 @@
     <p>
       무료 ImgBB API 키를 넣어 두시면 촬영 후 <strong>QR 코드 만들기</strong>를 누를 때 사진이 24시간 임시 업로드되고 손님 폰에서 바로 스캔해 저장할 수 있어요. (키는 이 기기 브라우저에만 저장됩니다.)
     </p>
-    <input type="text" id="imgbbKeyInput" placeholder="ImgBB API Key (비워두면 직접 저장만 사용)" />
+    <input type="text" id="imgbbKeyInput" placeholder="ImgBB API Key (비워두면 기본 키 사용)" />
     <div class="modal-btns">
       <button class="icon-btn" id="closeSettingsBtn" type="button">닫기</button>
       <button class="btn-action btn-qr" id="saveSettingsBtn" type="button" style="padding:7px 14px; font-size:13px;">저장</button>
@@ -759,13 +785,15 @@
 <script>
 (function () {
   var STICKERS = [
-    { id: 'aegi_chin', name: '애기 턱받침', src: 'stickers/aegi_chin.png', x: 0.78, y: 0.76, scale: 0.44 },
-    { id: 'bandal_rose', name: '반달이 장미', src: 'stickers/bandal_rose.png', x: 0.78, y: 0.72, scale: 0.44 },
-    { id: 'hyegyo_snowball', name: '혜교 눈덩이', src: 'stickers/hyegyo_snowball.png', x: 0.22, y: 0.72, scale: 0.46 },
-    { id: 'daeun_tree', name: '대운이 트리', src: 'stickers/daeun_tree.png', x: 0.82, y: 0.68, scale: 0.34 },
-    { id: 'bandal_lights', name: '반달이 전구', src: 'stickers/bandal_lights.png', x: 0.78, y: 0.72, scale: 0.44 },
-    { id: 'hyegyo_gift', name: '혜교 선물', src: 'stickers/hyegyo_gift.png', x: 0.72, y: 0.80, scale: 0.44 }
+    { id: 'aegi_chin', name: '애기 턱받침', src: 'stickers/aegi_chin.png', x: 0.78, y: 0.76, scale: 0.42 },
+    { id: 'bandal_rose', name: '반달이 장미', src: 'stickers/bandal_rose.png', x: 0.78, y: 0.72, scale: 0.42 },
+    { id: 'hyegyo_snowball', name: '혜교 눈덩이', src: 'stickers/hyegyo_snowball.png', x: 0.24, y: 0.72, scale: 0.44 },
+    { id: 'daeun_tree', name: '대운이 트리', src: 'stickers/daeun_tree.png', x: 0.80, y: 0.68, scale: 0.34 },
+    { id: 'bandal_lights', name: '반달이 전구', src: 'stickers/bandal_lights.png', x: 0.78, y: 0.72, scale: 0.42 },
+    { id: 'hyegyo_gift', name: '혜교 선물', src: 'stickers/hyegyo_gift.png', x: 0.72, y: 0.80, scale: 0.42 }
   ];
+
+  var SANTA_HAT_META = { id: 'santa_hat', name: '산타모자', src: 'stickers/santa_hat.png', x: 0.50, y: 0.24, scale: 0.40 };
 
   var FRAMES = {
     cream: { bg: '#faf6ee', border: '#e6dcc8', text: '#35261d', sub: '#7a6352' },
@@ -783,14 +811,23 @@
     activeShot: 0,
     shots: [null, null, null, null],
     shooting: false,
-    sticker: null, // { id, x, y, scale, flip }
+    nextUid: 1,
+    stickers: [],       // [{ uid, id, src, x, y, scale, flip }]
+    selectedUid: null,
     stream: null,
     resultDataUrl: '',
-    imgbbKey: localStorage.getItem('nyangstay_imgbb_key') || '50ec096bbf28a6e8d181db40a7037364'
+    imgbbKey: localStorage.getItem('nyangstay_imgbb_key') || '50ec096bbf28a6e8d181db40a7037364',
+    // AR Santa Hat face tracking state
+    santaArOn: false,
+    faceLandmarker: null,
+    faceLoading: false,
+    arRafId: null,
+    lastVideoTime: -1,
+    arPose: null        // smoothed { x, y, w, angleRad } in normalized [0..1] display coordinates
   };
 
   var stickerImages = {};
-  STICKERS.forEach(function (s) {
+  STICKERS.concat([SANTA_HAT_META]).forEach(function (s) {
     var img = new Image();
     img.src = s.src;
     stickerImages[s.id] = img;
@@ -800,14 +837,18 @@
   var video = document.getElementById('video');
   var stageWrap = document.getElementById('stageWrap');
   var stickerLayer = document.getElementById('stickerLayer');
+  var arHatEl = document.getElementById('arHatEl');
+  var arBadge = document.getElementById('arBadge');
+  var santaArBtn = document.getElementById('santaArBtn');
+  var santaNote = document.getElementById('santaNote');
   var camStatus = document.getElementById('camStatus');
   var camStatusText = document.getElementById('camStatusText');
   var shotBadge = document.getElementById('shotBadge');
   var countdownOverlay = document.getElementById('countdownOverlay');
   var countdownNum = document.getElementById('countdownNum');
   var flashOverlay = document.getElementById('flashOverlay');
-  var startBtn = document.getElementById('startBtn');
-  var singleBtn = document.getElementById('singleBtn');
+  var shootOneBtn = document.getElementById('shootOneBtn');
+  var finishBtn = document.getElementById('finishBtn');
   var mirrorBtn = document.getElementById('mirrorBtn');
   var sizeSlider = document.getElementById('sizeSlider');
   var thumbsRow = document.getElementById('thumbsRow');
@@ -820,7 +861,6 @@
   var qrStatus = document.getElementById('qrStatus');
   var qrLink = document.getElementById('qrLink');
 
-  // Beep sound (safe WebAudio)
   function beep(freq, dur) {
     try {
       var Ctx = window.AudioContext || window.webkitAudioContext;
@@ -838,25 +878,19 @@
     } catch (e) {}
   }
 
-  // Start camera (compatible with legacy getUserMedia)
   function startCamera() {
     camStatus.classList.remove('hidden');
     camStatusText.textContent = '카메라 권한을 확인하는 중이에요...';
 
     if (state.stream) {
-      try {
-        state.stream.getTracks().forEach(function (t) { t.stop(); });
-      } catch (e) {}
+      try { state.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
       state.stream = null;
     }
 
     var onStream = function (stream) {
       state.stream = stream;
-      if ('srcObject' in video) {
-        video.srcObject = stream;
-      } else {
-        video.src = window.URL.createObjectURL(stream);
-      }
+      if ('srcObject' in video) video.srcObject = stream;
+      else video.src = window.URL.createObjectURL(stream);
       video.onloadedmetadata = function () {
         video.play();
         camStatus.classList.add('hidden');
@@ -875,17 +909,12 @@
       });
     } else {
       var legacy = navigator.getUserMedia || navigator.webkitGetUserMedia || navigator.mozGetUserMedia;
-      if (legacy) {
-        legacy.call(navigator, { video: true, audio: false }, onStream, onError);
-      } else {
-        onError();
-      }
+      if (legacy) legacy.call(navigator, { video: true, audio: false }, onStream, onError);
+      else onError();
     }
   }
-
   document.getElementById('retryCamBtn').onclick = startCamera;
 
-  // Fallback file upload for a cut
   document.getElementById('fileInput').onchange = function (e) {
     var file = e.target.files && e.target.files[0];
     if (!file) return;
@@ -898,16 +927,9 @@
         var ctx = c.getContext('2d');
         drawCover(ctx, img, 960, 720, false);
         applyFilterToCanvas(ctx, 960, 720, state.filterKey);
-        drawActiveStickerOnCanvas(ctx, 960, 720);
+        drawStickersOnCanvas(ctx, 960, 720);
         state.shots[state.activeShot] = c.toDataURL('image/jpeg', 0.92);
-        updateThumbs();
-        var nextEmpty = state.shots.indexOf(null);
-        if (nextEmpty !== -1) {
-          state.activeShot = nextEmpty;
-          updateThumbs();
-        } else {
-          renderStripAndDeliver();
-        }
+        advanceAfterShot();
       };
       img.src = ev.target.result;
     };
@@ -915,52 +937,84 @@
     e.target.value = '';
   };
 
-  // Render sticker grid
+  // --- Cat Stickers (Multiple / Duplicate Allowed!) ---
   var stickerGrid = document.getElementById('stickerGrid');
   STICKERS.forEach(function (s) {
     var card = document.createElement('div');
     card.className = 'sticker-card';
     card.setAttribute('data-id', s.id);
-    card.innerHTML = '<img src="' + s.src + '" alt="' + s.name + '" /><span>' + s.name + '</span>';
+    card.innerHTML = '<div class="sticker-count" id="cnt_' + s.id + '">0</div><img src="' + s.src + '" alt="' + s.name + '" /><span>' + s.name + '</span>';
     card.onclick = function () {
-      if (state.sticker && state.sticker.id === s.id) {
-        state.sticker = null;
-      } else {
-        state.sticker = { id: s.id, x: s.x, y: s.y, scale: s.scale, flip: false };
-        sizeSlider.value = Math.round(s.scale * 100);
-      }
-      renderStickerUI();
+      addStickerInstance(s);
     };
     stickerGrid.appendChild(card);
   });
 
-  function renderStickerUI() {
-    var cards = stickerGrid.querySelectorAll('.sticker-card');
-    for (var i = 0; i < cards.length; i++) {
-      var id = cards[i].getAttribute('data-id');
-      if (state.sticker && state.sticker.id === id) cards[i].classList.add('active');
-      else cards[i].classList.remove('active');
-    }
-
-    stickerLayer.innerHTML = '';
-    if (!state.sticker) return;
-    var meta = STICKERS.filter(function (k) { return k.id === state.sticker.id; })[0];
-    if (!meta) return;
-
-    var el = document.createElement('div');
-    el.className = 'placed-sticker';
-    var wPct = state.sticker.scale * 100;
-    el.style.width = wPct + '%';
-    el.style.left = (state.sticker.x * 100) + '%';
-    el.style.top = (state.sticker.y * 100) + '%';
-    el.style.transform = 'translate(-50%, -50%)' + (state.sticker.flip ? ' scaleX(-1)' : '');
-    el.innerHTML = '<img src="' + meta.src + '" alt="' + meta.name + '" />';
-    stickerLayer.appendChild(el);
-
-    attachDrag(el);
+  function addStickerInstance(meta) {
+    var countSame = state.stickers.filter(function (st) { return st.id === meta.id; }).length;
+    var offset = ((state.stickers.length % 5) - 2) * 0.055;
+    var inst = {
+      uid: state.nextUid++,
+      id: meta.id,
+      src: meta.src,
+      x: Math.max(0.14, Math.min(0.86, meta.x + offset)),
+      y: Math.max(0.18, Math.min(0.88, meta.y - countSame * 0.04)),
+      scale: meta.scale,
+      flip: false
+    };
+    state.stickers.push(inst);
+    state.selectedUid = inst.uid;
+    sizeSlider.value = Math.round(inst.scale * 100);
+    renderStickersUI();
   }
 
-  function attachDrag(el) {
+  function getSelectedSticker() {
+    for (var i = 0; i < state.stickers.length; i++) {
+      if (state.stickers[i].uid === state.selectedUid) return state.stickers[i];
+    }
+    return null;
+  }
+
+  function renderStickersUI() {
+    // Update badge counts
+    STICKERS.forEach(function (s) {
+      var n = state.stickers.filter(function (st) { return st.id === s.id; }).length;
+      var badge = document.getElementById('cnt_' + s.id);
+      if (badge) {
+        badge.textContent = n;
+        badge.classList.toggle('show', n > 0);
+      }
+    });
+
+    stickerLayer.innerHTML = '';
+    state.stickers.forEach(function (st) {
+      var el = document.createElement('div');
+      el.className = 'placed-sticker' + (st.uid === state.selectedUid ? ' selected' : '');
+      el.style.width = (st.scale * 100) + '%';
+      el.style.left = (st.x * 100) + '%';
+      el.style.top = (st.y * 100) + '%';
+      el.style.transform = 'translate(-50%, -50%)' + (st.flip ? ' scaleX(-1)' : '');
+      el.innerHTML = '<img src="' + st.src + '" alt="" />';
+      stickerLayer.appendChild(el);
+      attachDrag(el, st);
+    });
+  }
+
+  // Clicking empty area deselects outline cleanly
+  stickerLayer.addEventListener('mousedown', function (e) {
+    if (e.target === stickerLayer) {
+      state.selectedUid = null;
+      renderStickersUI();
+    }
+  });
+  stickerLayer.addEventListener('touchstart', function (e) {
+    if (e.target === stickerLayer) {
+      state.selectedUid = null;
+      renderStickersUI();
+    }
+  }, { passive: true });
+
+  function attachDrag(el, st) {
     var dragging = false;
     var startClientX = 0, startClientY = 0, startX = 0, startY = 0;
 
@@ -969,23 +1023,28 @@
       return { x: e.clientX, y: e.clientY };
     }
     function down(e) {
-      if (!state.sticker) return;
       dragging = true;
+      state.selectedUid = st.uid;
+      sizeSlider.value = Math.round(st.scale * 100);
+      // Highlight selection without rebuilding DOM mid-drag
+      var all = stickerLayer.querySelectorAll('.placed-sticker');
+      for (var i = 0; i < all.length; i++) all[i].classList.remove('selected');
+      el.classList.add('selected');
+
       var pt = getPt(e);
       startClientX = pt.x; startClientY = pt.y;
-      startX = state.sticker.x; startY = state.sticker.y;
+      startX = st.x; startY = st.y;
       e.preventDefault();
+      e.stopPropagation();
     }
     function move(e) {
-      if (!dragging || !state.sticker) return;
+      if (!dragging) return;
       var rect = stageWrap.getBoundingClientRect();
       var pt = getPt(e);
-      var dx = (pt.x - startClientX) / rect.width;
-      var dy = (pt.y - startClientY) / rect.height;
-      state.sticker.x = Math.max(0.06, Math.min(0.94, startX + dx));
-      state.sticker.y = Math.max(0.08, Math.min(0.96, startY + dy));
-      el.style.left = (state.sticker.x * 100) + '%';
-      el.style.top = (state.sticker.y * 100) + '%';
+      st.x = Math.max(0.05, Math.min(0.95, startX + (pt.x - startClientX) / rect.width));
+      st.y = Math.max(0.06, Math.min(0.96, startY + (pt.y - startClientY) / rect.height));
+      el.style.left = (st.x * 100) + '%';
+      el.style.top = (st.y * 100) + '%';
       e.preventDefault();
     }
     function up() { dragging = false; }
@@ -999,21 +1058,178 @@
   }
 
   sizeSlider.oninput = function () {
-    if (!state.sticker) return;
-    state.sticker.scale = parseInt(this.value, 10) / 100;
-    renderStickerUI();
+    var sel = getSelectedSticker();
+    if (!sel) return;
+    sel.scale = parseInt(this.value, 10) / 100;
+    renderStickersUI();
   };
   document.getElementById('flipStickerBtn').onclick = function () {
-    if (!state.sticker) return;
-    state.sticker.flip = !state.sticker.flip;
-    renderStickerUI();
+    var sel = getSelectedSticker();
+    if (!sel) return;
+    sel.flip = !sel.flip;
+    renderStickersUI();
   };
-  document.getElementById('clearStickerBtn').onclick = function () {
-    state.sticker = null;
-    renderStickerUI();
+  document.getElementById('removeSelectedBtn').onclick = function () {
+    if (state.selectedUid == null) return;
+    state.stickers = state.stickers.filter(function (st) { return st.uid !== state.selectedUid; });
+    state.selectedUid = state.stickers.length ? state.stickers[state.stickers.length - 1].uid : null;
+    var nextSel = getSelectedSticker();
+    if (nextSel) sizeSlider.value = Math.round(nextSel.scale * 100);
+    renderStickersUI();
+  };
+  document.getElementById('clearAllBtn').onclick = function () {
+    state.stickers = [];
+    state.selectedUid = null;
+    renderStickersUI();
   };
 
-  // Chip groups
+  // --- Santa Hat AR Face Tracking (lazy loaded via MediaPipe Tasks Vision) ---
+  function stopSantaAr() {
+    state.santaArOn = false;
+    if (state.arRafId) {
+      cancelAnimationFrame(state.arRafId);
+      state.arRafId = null;
+    }
+    state.arPose = null;
+    arHatEl.classList.remove('visible');
+    arBadge.classList.remove('active');
+    santaArBtn.classList.remove('active');
+    santaArBtn.textContent = '🎅 산타모자 쓰기 (머리 자동 추적)';
+  }
+
+  function loadFaceLandmarker() {
+    if (state.faceLandmarker) return Promise.resolve(state.faceLandmarker);
+    santaNote.textContent = '얼굴 추적 모델을 불러오는 중이에요... (첫 1회만 몇 초 걸려요)';
+    var modUrl = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs';
+    return import(modUrl).then(function (vision) {
+      return vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm')
+        .then(function (fileset) {
+          return vision.FaceLandmarker.createFromOptions(fileset, {
+            baseOptions: {
+              modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
+              delegate: 'GPU'
+            },
+            runningMode: 'VIDEO',
+            numFaces: 1
+          }).catch(function () {
+            // Fallback to CPU delegate if GPU unavailable
+            return vision.FaceLandmarker.createFromOptions(fileset, {
+              baseOptions: {
+                modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
+                delegate: 'CPU'
+              },
+              runningMode: 'VIDEO',
+              numFaces: 1
+            });
+          });
+        });
+    }).then(function (landmarker) {
+      state.faceLandmarker = landmarker;
+      return landmarker;
+    });
+  }
+
+  function mapVideoPointToDisplay(vx, vy) {
+    // Accounts for video object-fit: cover inside 4:3 stageWrap AND mirror flip
+    var vw = video.videoWidth || 4;
+    var vh = video.videoHeight || 3;
+    var cw = stageWrap.clientWidth || 4;
+    var ch = stageWrap.clientHeight || 3;
+    var vRatio = vw / vh;
+    var cRatio = cw / ch;
+    var dx = vx, dy = vy;
+    if (vRatio > cRatio) {
+      var scale = vRatio / cRatio;
+      dx = (vx - 0.5) * scale + 0.5;
+    } else {
+      var scaleY = cRatio / vRatio;
+      dy = (vy - 0.5) * scaleY + 0.5;
+    }
+    if (state.mirrored) dx = 1 - dx;
+    return { x: dx, y: dy };
+  }
+
+  function arLoop() {
+    if (!state.santaArOn) return;
+    if (state.faceLandmarker && video.readyState >= 2 && video.currentTime !== state.lastVideoTime) {
+      state.lastVideoTime = video.currentTime;
+      try {
+        var res = state.faceLandmarker.detectForVideo(video, performance.now());
+        if (res && res.faceLandmarks && res.faceLandmarks.length > 0) {
+          var lm = res.faceLandmarks[0];
+          // Landmarks: 10 = forehead top, 152 = chin, 234 = right cheek edge, 454 = left cheek edge, 33/263 = outer eyes
+          var pTop = mapVideoPointToDisplay(lm[10].x, lm[10].y);
+          var pChin = mapVideoPointToDisplay(lm[152].x, lm[152].y);
+          var pL = mapVideoPointToDisplay(lm[234].x, lm[234].y);
+          var pR = mapVideoPointToDisplay(lm[454].x, lm[454].y);
+          var e1 = mapVideoPointToDisplay(lm[33].x, lm[33].y);
+          var e2 = mapVideoPointToDisplay(lm[263].x, lm[263].y);
+
+          var faceW = Math.hypot(pR.x - pL.x, pR.y - pL.y);
+          var faceH = Math.hypot(pChin.x - pTop.x, pChin.y - pTop.y);
+          var angle = Math.atan2(e2.y - e1.y, e2.x - e1.x);
+          // Flip angle normalization so hat always points upward
+          if (angle > Math.PI / 2) angle -= Math.PI;
+          if (angle < -Math.PI / 2) angle += Math.PI;
+
+          // Position hat brim right across upper forehead
+          var targetW = Math.max(0.16, Math.min(0.85, faceW * 1.48));
+          var lift = faceH * 0.14;
+          var targetX = pTop.x + Math.sin(angle) * lift;
+          var targetY = pTop.y - Math.cos(angle) * lift;
+
+          if (!state.arPose) {
+            state.arPose = { x: targetX, y: targetY, w: targetW, angle: angle };
+          } else {
+            var k = 0.35; // smooth damping
+            state.arPose.x += (targetX - state.arPose.x) * k;
+            state.arPose.y += (targetY - state.arPose.y) * k;
+            state.arPose.w += (targetW - state.arPose.w) * k;
+            state.arPose.angle += (angle - state.arPose.angle) * k;
+          }
+
+          arHatEl.style.width = (state.arPose.w * 100) + '%';
+          arHatEl.style.left = (state.arPose.x * 100) + '%';
+          arHatEl.style.top = (state.arPose.y * 100) + '%';
+          arHatEl.style.transform = 'translate(-50%, -78%) rotate(' + (state.arPose.angle * 180 / Math.PI) + 'deg)';
+          arHatEl.classList.add('visible');
+        } else {
+          arHatEl.classList.remove('visible');
+        }
+      } catch (e) {}
+    }
+    state.arRafId = requestAnimationFrame(arLoop);
+  }
+
+  santaArBtn.onclick = function () {
+    if (state.santaArOn) {
+      stopSantaAr();
+      santaNote.textContent = '얼굴 추적 산타모자가 꺼졌어요.';
+      return;
+    }
+    if (state.faceLoading) return;
+    state.faceLoading = true;
+    santaArBtn.textContent = '⏳ 얼굴 추적 불러오는 중...';
+
+    loadFaceLandmarker()
+      .then(function () {
+        state.faceLoading = false;
+        state.santaArOn = true;
+        santaArBtn.classList.add('active');
+        santaArBtn.textContent = '🎅 산타모자 끄기 (추적 중)';
+        arBadge.classList.add('active');
+        santaNote.textContent = '얼굴을 카메라에 비추면 산타모자가 자동으로 따라가요!';
+        arLoop();
+      })
+      .catch(function () {
+        state.faceLoading = false;
+        santaArBtn.textContent = '🎅 산타모자 쓰기 (수동 스티커로 추가)';
+        santaNote.textContent = '이 기기에서는 실시간 추적이 어려워 손가락으로 움직이는 스티커로 추가했어요!';
+        addStickerInstance(SANTA_HAT_META);
+      });
+  };
+
+  // --- Controls ---
   function bindChipGroup(id, cb) {
     var box = document.getElementById(id);
     var chips = box.querySelectorAll('.chip');
@@ -1030,14 +1246,10 @@
 
   bindChipGroup('timerGroup', function (v) {
     state.timerSec = parseInt(v, 10);
-    startBtn.textContent = '📸 4컷 촬영 시작 (' + state.timerSec + '초)';
+    updateShotLabels();
   });
-  bindChipGroup('layoutGroup', function (v) {
-    state.layout = v;
-  });
-  bindChipGroup('frameGroup', function (v) {
-    state.frameKey = v;
-  });
+  bindChipGroup('layoutGroup', function (v) { state.layout = v; });
+  bindChipGroup('frameGroup', function (v) { state.frameKey = v; });
   bindChipGroup('filterGroup', function (v) {
     state.filterKey = v;
     if (v === 'warm') video.style.filter = 'sepia(0.22) contrast(1.06) brightness(1.03) saturate(1.08)';
@@ -1047,12 +1259,10 @@
 
   mirrorBtn.onclick = function () {
     state.mirrored = !state.mirrored;
-    if (state.mirrored) video.classList.add('mirrored');
-    else video.classList.remove('mirrored');
+    video.classList.toggle('mirrored', state.mirrored);
     mirrorBtn.textContent = state.mirrored ? '반전 ON' : '반전 OFF';
   };
 
-  // Thumbnail clicks
   var thumbEls = thumbsRow.querySelectorAll('.thumb-slot');
   for (var t = 0; t < thumbEls.length; t++) {
     (function (el) {
@@ -1062,6 +1272,14 @@
         updateThumbs();
       };
     })(thumbEls[t]);
+  }
+
+  function updateShotLabels() {
+    var labelNum = state.activeShot + 1;
+    var hasAll = state.shots.indexOf(null) === -1;
+    shootOneBtn.textContent = '📸 ' + labelNum + '컷 찍기 (' + state.timerSec + '초)';
+    shotBadge.textContent = '컷 ' + labelNum + ' / 4';
+    finishBtn.classList.toggle('hidden', !hasAll);
   }
 
   function updateThumbs() {
@@ -1075,7 +1293,7 @@
         el.innerHTML = '<span class="thumb-num">' + (i + 1) + '</span>' + (i + 1) + '컷';
       }
     }
-    shotBadge.textContent = '컷 ' + (state.activeShot + 1) + ' / 4';
+    updateShotLabels();
   }
 
   function drawCover(ctx, src, targetW, targetH, mirror) {
@@ -1118,22 +1336,40 @@
     ctx.putImageData(imgData, 0, 0);
   }
 
-  function drawActiveStickerOnCanvas(ctx, cw, ch) {
-    if (!state.sticker) return;
-    var img = stickerImages[state.sticker.id];
-    if (!img || !img.complete) return;
-    var drawW = cw * state.sticker.scale;
-    var drawH = drawW * (img.naturalHeight / img.naturalWidth);
-    var cx = cw * state.sticker.x;
-    var cy = ch * state.sticker.y;
-    ctx.save();
-    ctx.translate(cx, cy);
-    if (state.sticker.flip) ctx.scale(-1, 1);
-    ctx.shadowColor = 'rgba(0,0,0,0.35)';
-    ctx.shadowBlur = 14;
-    ctx.shadowOffsetY = 5;
-    ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
-    ctx.restore();
+  function drawStickersOnCanvas(ctx, cw, ch) {
+    // Draw all placed cat / manual stickers in order
+    state.stickers.forEach(function (st) {
+      var img = stickerImages[st.id];
+      if (!img || !img.complete || !img.naturalWidth) return;
+      var drawW = cw * st.scale;
+      var drawH = drawW * (img.naturalHeight / img.naturalWidth);
+      ctx.save();
+      ctx.translate(cw * st.x, ch * st.y);
+      if (st.flip) ctx.scale(-1, 1);
+      ctx.shadowColor = 'rgba(0,0,0,0.35)';
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetY = 5;
+      ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+      ctx.restore();
+    });
+
+    // Draw face-tracked AR Santa hat if visible
+    if (state.santaArOn && state.arPose) {
+      var hatImg = stickerImages['santa_hat'];
+      if (hatImg && hatImg.complete && hatImg.naturalWidth) {
+        var hw = cw * state.arPose.w;
+        var hh = hw * (hatImg.naturalHeight / hatImg.naturalWidth);
+        ctx.save();
+        ctx.translate(cw * state.arPose.x, ch * state.arPose.y);
+        ctx.rotate(state.arPose.angle);
+        ctx.shadowColor = 'rgba(0,0,0,0.35)';
+        ctx.shadowBlur = 14;
+        ctx.shadowOffsetY = 5;
+        // Align brim pivot (50%, 78%) matching CSS transform-origin
+        ctx.drawImage(hatImg, -hw * 0.5, -hh * 0.78, hw, hh);
+        ctx.restore();
+      }
+    }
   }
 
   function captureSingleFrame(idx) {
@@ -1143,16 +1379,25 @@
     var ctx = c.getContext('2d');
     drawCover(ctx, video, cw, ch, state.mirrored);
     applyFilterToCanvas(ctx, cw, ch, state.filterKey);
-    drawActiveStickerOnCanvas(ctx, cw, ch);
+    drawStickersOnCanvas(ctx, cw, ch);
 
-    // Flash + sound
     beep(920, 110);
     flashOverlay.classList.remove('flash');
     void flashOverlay.offsetWidth;
     flashOverlay.classList.add('flash');
 
     state.shots[idx] = c.toDataURL('image/jpeg', 0.92);
-    updateThumbs();
+  }
+
+  function advanceAfterShot() {
+    var nextEmpty = state.shots.indexOf(null);
+    if (nextEmpty !== -1) {
+      state.activeShot = nextEmpty;
+      updateThumbs();
+    } else {
+      updateThumbs();
+      setTimeout(renderStripAndDeliver, 420);
+    }
   }
 
   function runCountdown(sec, onDone) {
@@ -1175,56 +1420,25 @@
     tick();
   }
 
-  function setBusy(busy) {
-    state.shooting = busy;
-    startBtn.disabled = busy;
-    singleBtn.disabled = busy;
-  }
-
-  startBtn.onclick = function () {
+  shootOneBtn.onclick = function () {
     if (state.shooting) return;
     if (!state.stream) {
       startCamera();
       return;
     }
-    state.shots = [null, null, null, null];
-    state.activeShot = 0;
-    updateThumbs();
-    setBusy(true);
-
-    var i = 0;
-    function shootNext() {
-      if (i >= 4) {
-        setBusy(false);
-        renderStripAndDeliver();
-        return;
-      }
-      state.activeShot = i;
-      updateThumbs();
-      runCountdown(state.timerSec, function () {
-        captureSingleFrame(i);
-        i++;
-        setTimeout(shootNext, 550);
-      });
-    }
-    shootNext();
-  };
-
-  singleBtn.onclick = function () {
-    if (state.shooting) return;
-    if (!state.stream) {
-      startCamera();
-      return;
-    }
-    setBusy(true);
+    state.shooting = true;
+    shootOneBtn.disabled = true;
     var idx = state.activeShot;
     runCountdown(state.timerSec, function () {
       captureSingleFrame(idx);
-      setBusy(false);
-      if (state.shots.indexOf(null) === -1) {
-        setTimeout(renderStripAndDeliver, 400);
-      }
+      state.shooting = false;
+      shootOneBtn.disabled = false;
+      advanceAfterShot();
     });
+  };
+
+  finishBtn.onclick = function () {
+    if (state.shots.indexOf(null) === -1) renderStripAndDeliver();
   };
 
   function getTodayString() {
@@ -1250,14 +1464,10 @@
       ch = pad + sh * 2 + gap + footerH;
     }
 
-    canvas.width = cw;
-    canvas.height = ch;
+    canvas.width = cw; canvas.height = ch;
     var ctx = canvas.getContext('2d');
-
     ctx.fillStyle = f.bg;
     ctx.fillRect(0, 0, cw, ch);
-
-    // Subtle outer border
     ctx.strokeStyle = f.border;
     ctx.lineWidth = 4;
     ctx.strokeRect(2, 2, cw - 4, ch - 4);
@@ -1267,7 +1477,6 @@
       loaded++;
       if (loaded < 4) return;
 
-      // Footer branding + date
       ctx.fillStyle = f.text;
       ctx.textAlign = 'center';
       ctx.font = '900 32px -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif';
@@ -1280,14 +1489,11 @@
       state.resultDataUrl = canvas.toDataURL('image/png');
       resultImg.src = state.resultDataUrl;
 
-      // Show wood+metal discharge view & animate sliding down
       qrBox.classList.remove('active');
       shootView.classList.add('hidden');
       resultView.classList.add('active');
       stripPaper.classList.remove('delivered');
-      setTimeout(function () {
-        stripPaper.classList.add('delivered');
-      }, 120);
+      setTimeout(function () { stripPaper.classList.add('delivered'); }, 120);
     }
 
     for (var i = 0; i < 4; i++) {
@@ -1295,13 +1501,8 @@
         var img = new Image();
         img.onload = function () {
           var x, y;
-          if (state.layout === '1x4') {
-            x = pad;
-            y = pad + idx * (sh + gap);
-          } else {
-            x = pad + (idx % 2) * (sw + gap);
-            y = pad + Math.floor(idx / 2) * (sh + gap);
-          }
+          if (state.layout === '1x4') { x = pad; y = pad + idx * (sh + gap); }
+          else { x = pad + (idx % 2) * (sw + gap); y = pad + Math.floor(idx / 2) * (sh + gap); }
           ctx.drawImage(img, x, y, sw, sh);
           finishIfReady();
         };
@@ -1310,7 +1511,6 @@
     }
   }
 
-  // Save PNG
   document.getElementById('downloadBtn').onclick = function () {
     if (!state.resultDataUrl) return;
     var a = document.createElement('a');
@@ -1321,7 +1521,6 @@
     document.body.removeChild(a);
   };
 
-  // Retake
   document.getElementById('retakeAllBtn').onclick = function () {
     resultView.classList.remove('active');
     shootView.classList.remove('hidden');
@@ -1330,7 +1529,6 @@
     updateThumbs();
   };
 
-  // QR Upload via ImgBB (24h auto-expire)
   document.getElementById('makeQrBtn').onclick = function () {
     if (!state.resultDataUrl) return;
     qrBox.classList.add('active');
@@ -1339,7 +1537,7 @@
 
     if (!state.imgbbKey) {
       qrImg.style.display = 'none';
-      qrStatus.innerHTML = '아직 QR 업로드 키가 설정되지 않았어요.<br>오른쪽 위 <strong>⚙️ QR 설정</strong>에 무료 ImgBB API 키를 넣어 주시면 24시간 임시 QR 코드가 바로 만들어집니다!<br>(지금은 위의 <strong>사진 저장</strong>으로 바로 저장할 수 있어요.)';
+      qrStatus.innerHTML = '아직 QR 업로드 키가 설정되지 않았어요.<br>오른쪽 위 <strong>⚙️ QR 설정</strong>에 무료 ImgBB API 키를 넣어 주세요.';
       return;
     }
 
@@ -1349,7 +1547,7 @@
     var base64 = state.resultDataUrl.replace(/^data:image\/png;base64,/, '');
     var form = new FormData();
     form.append('image', base64);
-    form.append('expiration', '86400'); // 24h auto delete
+    form.append('expiration', '86400');
 
     fetch('https://api.imgbb.com/1/upload?key=' + encodeURIComponent(state.imgbbKey), {
       method: 'POST',
@@ -1357,9 +1555,7 @@
     })
     .then(function (r) { return r.json(); })
     .then(function (json) {
-      if (!json || !json.success || !json.data || !json.data.url) {
-        throw new Error('upload failed');
-      }
+      if (!json || !json.success || !json.data || !json.data.url) throw new Error('upload failed');
       var url = json.data.url;
       qrImg.src = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=8&data=' + encodeURIComponent(url);
       qrImg.style.display = 'block';
@@ -1372,7 +1568,6 @@
     });
   };
 
-  // Settings modal
   var modal = document.getElementById('settingsModal');
   var keyInput = document.getElementById('imgbbKeyInput');
   document.getElementById('openSettingsBtn').onclick = function () {
@@ -1388,7 +1583,6 @@
     modal.classList.remove('active');
   };
 
-  // Init
   updateThumbs();
   startCamera();
 })();
