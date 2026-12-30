@@ -180,6 +180,28 @@
     background: rgba(255, 212, 59, 0.08);
   }
   .placed-sticker img { display: block; width: 100%; height: auto; pointer-events: none; }
+  .sticker-del-btn {
+    position: absolute;
+    top: -12px;
+    right: -12px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    background: #d63327;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 900;
+    line-height: 22px;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+    display: none;
+    z-index: 6;
+    padding: 0;
+  }
+  .placed-sticker.selected .sticker-del-btn { display: block; }
+  .sticker-del-btn.flipped-fix { right: auto; left: -12px; }
 
   /* AR Face-tracked 2D props */
   .ar-prop {
@@ -1029,6 +1051,21 @@
       el.style.top = (st.y * 100) + '%';
       el.style.transform = 'translate(-50%, -50%)' + (st.flip ? ' scaleX(-1)' : '');
       el.innerHTML = '<img src="' + st.src + '" alt="" />';
+      var delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'sticker-del-btn' + (st.flip ? ' flipped-fix' : '');
+      delBtn.textContent = '×';
+      delBtn.addEventListener('mousedown', function (ev) { ev.stopPropagation(); });
+      delBtn.addEventListener('touchstart', function (ev) { ev.stopPropagation(); }, { passive: true });
+      delBtn.onclick = function (ev) {
+        ev.stopPropagation();
+        state.stickers = state.stickers.filter(function (x) { return x.uid !== st.uid; });
+        if (state.selectedUid === st.uid) {
+          state.selectedUid = state.stickers.length ? state.stickers[state.stickers.length - 1].uid : null;
+        }
+        renderStickersUI();
+      };
+      el.appendChild(delBtn);
       stickerLayer.appendChild(el);
       attachDrag(el, st);
     });
