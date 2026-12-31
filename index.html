@@ -646,7 +646,7 @@
         </div>
       </div>
 
-      <div class="section">
+      <div class="section" id="bgSection">
         <div class="section-label"><span>카메라 배경 교체 (Y2K)</span></div>
         <div class="chip-group" id="bgGroup">
           <div class="chip active" data-val="none">없음</div>
@@ -1251,8 +1251,29 @@
   }
 
   // --- Real-time Y2K Background Replacement (MediaPipe ImageSegmenter) ---
+  var bgSection = document.getElementById('bgSection');
   var bgCanvas = document.getElementById('bgCanvas');
   var bgNote = document.getElementById('bgNote');
+
+  // Auto-hide Y2K camera background replacement category on legacy devices (e.g. Android 4.2 / Firefox 68)
+  function supportsBgSegmentation() {
+    var ua = navigator.userAgent || '';
+    if (/Android\s+[2345]\./i.test(ua)) return false;
+    var ffMatch = ua.match(/Firefox\/(\d+)/i);
+    if (ffMatch && parseInt(ffMatch[1], 10) < 75) return false;
+    if (typeof WebAssembly !== 'object') return false;
+    try {
+      // Dynamic import syntax check without executing network fetch
+      new Function('return import("")');
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  var bgSupported = supportsBgSegmentation();
+  if (!bgSupported && bgSection) {
+    bgSection.style.display = 'none';
+  }
   var bgImages = {};
   var bgMaskCanvas = document.createElement('canvas');
   var bgPersonCanvas = document.createElement('canvas');
