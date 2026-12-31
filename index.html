@@ -1286,23 +1286,24 @@
     if (bgNote) bgNote.textContent = '배경 분리 AI를 불러오는 중이에요... (첫 1회 몇 초)';
     return getVisionBundle().then(function (bundle) {
       var vision = bundle.vision, fileset = bundle.fileset;
+      var modelUrl = 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite';
       return vision.ImageSegmenter.createFromOptions(fileset, {
         baseOptions: {
-          modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite',
+          modelAssetPath: modelUrl,
           delegate: 'GPU'
         },
         runningMode: 'VIDEO',
-        outputCategoryMask: true,
-        outputConfidenceMasks: false
+        outputCategoryMask: false,
+        outputConfidenceMasks: true
       }).catch(function () {
         return vision.ImageSegmenter.createFromOptions(fileset, {
           baseOptions: {
-            modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite',
+            modelAssetPath: modelUrl,
             delegate: 'CPU'
           },
           runningMode: 'VIDEO',
-          outputCategoryMask: true,
-          outputConfidenceMasks: false
+          outputCategoryMask: false,
+          outputConfidenceMasks: true
         });
       });
     }).then(function (seg) {
@@ -1325,10 +1326,13 @@
     }
     if (!state.imageSegmenter || video.readyState < 2) return false;
     var segRes = state.imageSegmenter.segmentForVideo(video, performance.now());
-    var mask = segRes && segRes.categoryMask;
-    if (!mask) return false;
-    var mw = mask.width, mh = mask.height;
-    var maskData = mask.getAsUint8Array();
+    var confMasks = segRes && segRes.confidenceMasks;
+    if (!confMasks || !confMasks.length) return false;
+
+    // multiclass confidenceMasks[0] is ALWAYS background probability (0.0=person .. 1.0=background)
+    var bgMask = confMasks[0];
+    var mw = bgMask.width, mh = bgMask.height;
+    var bgData = bgMask.getAsFloat32Array();
 
     if (bgMaskCanvas.width !== mw || bgMaskCanvas.height !== mh) {
       bgMaskCanvas.width = mw; bgMaskCanvas.height = mh;
@@ -1336,29 +1340,30 @@
     var mctx = bgMaskCanvas.getContext('2d');
     var mImg = mctx.createImageData(mw, mh);
     var md = mImg.data;
-    // In selfie_segmenter categoryMask: 0 = person, >0 = background (or check: standard selfie_segmenter outputs 0=background? Wait—verify!)
-    // Actually selfie_segmenter float16 outputs 0=background, 255=person on older or 0=person on multiclass; handle binary cleanly:
-    // MediaPipe selfie_segmenter.tflite categoryMask: 0 = background, >0 = person (confidence/category).
-    for (var i = 0; i < maskData.length; i++) {
-      var isBg = maskData[i] === 0;
+    for (var i = 0; i < bgData.length; i++) {
+      var personConf = 1.0 - bgData[i];
+      // Smooth anti-aliased threshold (keeps hair & bright face cleanly, softens background edge)
+      var t = (personConf - 0.25) / (0.68 - 0.25);
+      if (t < 0) t = 0;
+      else if (t > 1) t = 1;
+      var smooth = t * t * (3 - 2 * t);
       var p = i * 4;
       md[p] = 255; md[p + 1] = 255; md[p + 2] = 255;
-      md[p + 3] = isBg ? 255 : 0; // white opaque on background -> used to mask or flip below
-    }
-    // Wait: draw person into bgPersonCanvas using source-in mask where alpha=255 for person:
-    // Flip to alpha=255 for background=0? Standard selfie_segmenter.tflite in MediaPipe Tasks:
-    // outputCategoryMask: value 0 is person, 255 is background (confirmed in Tasks docs). Let's detect corner heuristic so it NEVER inverts!
-    var cornerBgSum = 0;
-    var cornerSamples = [0, mw - 1, (mh - 1) * mw, mh * mw - 1, Math.floor(mw * 0.1), Math.floor(mw * 0.9)];
-    for (var c = 0; c < cornerSamples.length; c++) {
-      if (maskData[cornerSamples[c]] === 0) cornerBgSum++;
-    }
-    var zeroIsBg = cornerBgSum >= 4;
-    for (var j = 0; j < maskData.length; j++) {
-      var isPerson = zeroIsBg ? (maskData[j] !== 0) : (maskData[j] === 0);
-      md[j * 4 + 3] = isPerson ? 255 : 0;
+      md[p + 3] = Math.round(smooth * 255);
     }
     mctx.putImageData(mImg, 0, 0);
+
+    // Compute exact SAME source cover crop rect used by video so mask aligns pixel-for-pixel
+    var vw = video.videoWidth || tw;
+    var vh = video.videoHeight || th;
+    var sRatio = vw / vh, tRatio = tw / th;
+    var sx = 0, sy = 0, sW = vw, sH = vh;
+    if (sRatio > tRatio) { sW = vh * tRatio; sx = (vw - sW) / 2; }
+    else { sH = vw / tRatio; sy = (vh - sH) / 2; }
+    var msx = (sx / vw) * mw;
+    var msy = (sy / vh) * mh;
+    var msW = (sW / vw) * mw;
+    var msH = (sH / vh) * mh;
 
     if (bgPersonCanvas.width !== tw || bgPersonCanvas.height !== th) {
       bgPersonCanvas.width = tw; bgPersonCanvas.height = th;
@@ -1366,18 +1371,23 @@
     var pctx = bgPersonCanvas.getContext('2d');
     pctx.clearRect(0, 0, tw, th);
     pctx.save();
-    drawCover(pctx, video, tw, th, mirror);
+    if (mirror) { pctx.translate(tw, 0); pctx.scale(-1, 1); }
+    pctx.drawImage(video, sx, sy, sW, sH, 0, 0, tw, th);
     pctx.restore();
     if (filterKey && filterKey !== 'none') {
       applyFilterToCanvas(pctx, tw, th, filterKey);
     }
     pctx.save();
     pctx.globalCompositeOperation = 'destination-in';
-    drawCover(pctx, bgMaskCanvas, tw, th, mirror);
+    if ('filter' in pctx) pctx.filter = 'blur(1.2px)';
+    if (mirror) { pctx.translate(tw, 0); pctx.scale(-1, 1); }
+    pctx.drawImage(bgMaskCanvas, msx, msy, msW, msH, 0, 0, tw, th);
     pctx.restore();
 
     ctx.drawImage(bgPersonCanvas, 0, 0);
-    if (mask.close) mask.close();
+    for (var cm = 0; cm < confMasks.length; cm++) {
+      if (confMasks[cm] && confMasks[cm].close) confMasks[cm].close();
+    }
     return true;
   }
 
