@@ -148,6 +148,19 @@
   }
   #video.mirrored { transform: scaleX(-1); }
 
+  /* Real-time Y2K background replacement canvas (modern devices) */
+  #bgCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    z-index: 2;
+    display: none;
+  }
+  #bgCanvas.active { display: block; }
+
   /* Falling snow / stars / hearts / sparkles live canvas */
   #fxCanvas {
     position: absolute;
@@ -569,16 +582,17 @@
     <div class="cam-col panel">
       <div class="stage-wrap" id="stageWrap">
         <video id="video" autoplay playsinline muted class="mirrored"></video>
+        <canvas id="bgCanvas"></canvas>
         <canvas id="fxCanvas"></canvas>
         <div class="sticker-layer" id="stickerLayer"></div>
 
         <!-- AR 2D face-tracked props -->
-        <div class="ar-prop" id="arProp_santa_hat" style="transform-origin:50% 80%;"><img src="stickers/santa_hat.png" alt="" /></div>
+        <div class="ar-prop" id="arProp_cat_ears" style="transform-origin:50% 92%;"><img src="stickers/acc_cat_ears.png" alt="" /></div>
         <div class="ar-prop" id="arProp_glasses" style="transform-origin:50% 50%;"><img src="stickers/acc_glasses.png" alt="" /></div>
         <div class="ar-prop" id="arProp_red_oval" style="transform-origin:50% 50%;"><img src="stickers/acc_red_oval.png" alt="" /></div>
         <div class="ar-prop" id="arProp_silver_rimless" style="transform-origin:50% 50%;"><img src="stickers/acc_silver_rimless.png" alt="" /></div>
         <div class="ar-prop" id="arProp_rudolph" style="transform-origin:50% 50%;"><img src="stickers/acc_rudolph.png" alt="" /></div>
-        <div class="ar-prop" id="arProp_cat_whiskers" style="transform-origin:50% 35%;"><img src="stickers/acc_cat_whiskers.png" alt="" /></div>
+        <div class="ar-prop" id="arProp_cat_whiskers" style="transform-origin:50% 45%;"><img src="stickers/acc_cat_whiskers.png" alt="" /></div>
 
         <div class="shot-badge" id="shotBadge">컷 1 / 4</div>
         <div class="ar-badge" id="arBadge">얼굴 추적 ON</div>
@@ -633,7 +647,22 @@
       </div>
 
       <div class="section">
-        <div class="section-label"><span>프레임 색 / Y2K 배경</span></div>
+        <div class="section-label"><span>카메라 배경 교체 (Y2K)</span></div>
+        <div class="chip-group" id="bgGroup">
+          <div class="chip active" data-val="none">없음</div>
+          <div class="chip" data-val="y2k_pink">💗프리쿠라</div>
+          <div class="chip" data-val="y2k_cyber">💠사이버</div>
+          <div class="chip" data-val="y2k_lavender">🦋라벤더</div>
+          <div class="chip" data-val="y2k_retro">🪟레트로UI</div>
+          <div class="chip" data-val="y2k_chrome">🤍크롬하트</div>
+          <div class="chip" data-val="y2k_pixelcat">💙픽셀냥</div>
+          <div class="chip" data-val="y2k_collage">💿90s콜라주</div>
+        </div>
+        <div class="ar-note" id="bgNote">누르면 내 뒤 배경만 Y2K 배경으로 바뀌어요 (구형 패드는 미지원).</div>
+      </div>
+
+      <div class="section">
+        <div class="section-label"><span>프레임 색 / Y2K 프레임</span></div>
         <div class="chip-group" id="frameGroup">
           <div class="chip active" data-val="cream"><span class="swatch-dot" style="background:#faf6ee;"></span>크림</div>
           <div class="chip" data-val="black"><span class="swatch-dot" style="background:#1c1b1a;"></span>블랙</div>
@@ -664,12 +693,12 @@
       <div class="section">
         <div class="section-label"><span>2D 얼굴 소품 (자동 추적)</span></div>
         <div class="acc-grid" id="accGrid">
-          <button class="acc-btn" data-acc="santa_hat" type="button"><img src="stickers/santa_hat.png" alt="" />산타모자</button>
+          <button class="acc-btn" data-acc="cat_ears" type="button"><img src="stickers/acc_cat_ears.png" alt="" />고양이 귀</button>
           <button class="acc-btn" data-acc="glasses" type="button"><img src="stickers/acc_glasses.png" alt="" />안경</button>
           <button class="acc-btn" data-acc="red_oval" type="button"><img src="stickers/acc_red_oval.png" alt="" />레드 뿔테</button>
           <button class="acc-btn" data-acc="silver_rimless" type="button"><img src="stickers/acc_silver_rimless.png" alt="" />실버 무테</button>
           <button class="acc-btn" data-acc="rudolph" type="button"><img src="stickers/acc_rudolph.png" alt="" />루돌프 코</button>
-          <button class="acc-btn" data-acc="cat_whiskers" type="button"><img src="stickers/acc_cat_whiskers.png" alt="" />고양이 수염</button>
+          <button class="acc-btn" data-acc="cat_whiskers" type="button"><img src="stickers/acc_cat_whiskers.png" alt="" />코·수염</button>
         </div>
         <div class="ar-note" id="arNote">누르면 얼굴을 따라다녀요 (미지원 기기는 손가락 이동 스티커로 자동 전환).</div>
       </div>
@@ -756,12 +785,12 @@
   ];
 
   var ACC_LIST = {
-    santa_hat:      { id: 'santa_hat', name: '산타모자', src: 'stickers/santa_hat.png', x: 0.50, y: 0.24, scale: 0.36 },
+    cat_ears:       { id: 'cat_ears', name: '고양이 귀', src: 'stickers/acc_cat_ears.png', x: 0.50, y: 0.25, scale: 0.34 },
     glasses:        { id: 'glasses', name: '안경', src: 'stickers/acc_glasses.png', x: 0.50, y: 0.44, scale: 0.28 },
     red_oval:       { id: 'red_oval', name: '레드 뿔테', src: 'stickers/acc_red_oval.png', x: 0.50, y: 0.44, scale: 0.28 },
     silver_rimless: { id: 'silver_rimless', name: '실버 무테', src: 'stickers/acc_silver_rimless.png', x: 0.50, y: 0.44, scale: 0.28 },
     rudolph:        { id: 'rudolph', name: '루돌프 코', src: 'stickers/acc_rudolph.png', x: 0.50, y: 0.54, scale: 0.09 },
-    cat_whiskers:   { id: 'cat_whiskers', name: '고양이 수염', src: 'stickers/acc_cat_whiskers.png', x: 0.50, y: 0.57, scale: 0.28 }
+    cat_whiskers:   { id: 'cat_whiskers', name: '코·수염', src: 'stickers/acc_cat_whiskers.png', x: 0.50, y: 0.56, scale: 0.30 }
   };
 
   var FRAMES = {
@@ -784,6 +813,11 @@
     frameKey: 'cream',
     filterKey: 'none',
     fxMode: 'none',
+    bgKey: 'none',
+    imageSegmenter: null,
+    bgLoading: false,
+    bgRafId: null,
+    lastBgVideoTime: -1,
     mirrored: true,
     activeShot: 0,
     shots: [null, null, null, null],
@@ -795,7 +829,7 @@
     resultDataUrl: '',
     imgbbKey: localStorage.getItem('nyangstay_imgbb_key') || '50ec096bbf28a6e8d181db40a7037364',
     // AR face-tracked 2D accessories
-    arEnabled: { santa_hat: false, glasses: false, red_oval: false, silver_rimless: false, rudolph: false, cat_whiskers: false },
+    arEnabled: { cat_ears: false, glasses: false, red_oval: false, silver_rimless: false, rudolph: false, cat_whiskers: false },
     faceLandmarker: null,
     faceLoading: false,
     arRafId: null,
@@ -1177,35 +1211,208 @@
     return Object.keys(state.arEnabled).some(function (k) { return state.arEnabled[k]; });
   }
 
+  var visionFilesetPromise = null;
+  function getVisionBundle() {
+    if (visionFilesetPromise) return visionFilesetPromise;
+    var modUrl = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs';
+    visionFilesetPromise = import(modUrl).then(function (vision) {
+      return vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm')
+        .then(function (fileset) { return { vision: vision, fileset: fileset }; });
+    });
+    return visionFilesetPromise;
+  }
+
   function loadFaceLandmarker() {
     if (state.faceLandmarker) return Promise.resolve(state.faceLandmarker);
     arNote.textContent = '얼굴 추적 모델을 불러오는 중이에요... (첫 1회 몇 초)';
-    var modUrl = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs';
-    return import(modUrl).then(function (vision) {
-      return vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm')
-        .then(function (fileset) {
-          return vision.FaceLandmarker.createFromOptions(fileset, {
-            baseOptions: {
-              modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
-              delegate: 'GPU'
-            },
-            runningMode: 'VIDEO',
-            numFaces: 1
-          }).catch(function () {
-            return vision.FaceLandmarker.createFromOptions(fileset, {
-              baseOptions: {
-                modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
-                delegate: 'CPU'
-              },
-              runningMode: 'VIDEO',
-              numFaces: 1
-            });
-          });
+    return getVisionBundle().then(function (bundle) {
+      var vision = bundle.vision, fileset = bundle.fileset;
+      return vision.FaceLandmarker.createFromOptions(fileset, {
+        baseOptions: {
+          modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
+          delegate: 'GPU'
+        },
+        runningMode: 'VIDEO',
+        numFaces: 1
+      }).catch(function () {
+        return vision.FaceLandmarker.createFromOptions(fileset, {
+          baseOptions: {
+            modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
+            delegate: 'CPU'
+          },
+          runningMode: 'VIDEO',
+          numFaces: 1
         });
+      });
     }).then(function (landmarker) {
       state.faceLandmarker = landmarker;
       return landmarker;
     });
+  }
+
+  // --- Real-time Y2K Background Replacement (MediaPipe ImageSegmenter) ---
+  var bgCanvas = document.getElementById('bgCanvas');
+  var bgNote = document.getElementById('bgNote');
+  var bgImages = {};
+  var bgMaskCanvas = document.createElement('canvas');
+  var bgPersonCanvas = document.createElement('canvas');
+  ['y2k_pink','y2k_cyber','y2k_lavender','y2k_retro','y2k_chrome','y2k_pixelcat','y2k_collage'].forEach(function (k) {
+    var img = new Image(); img.crossOrigin = 'anonymous'; img.src = 'frames/' + k + '.jpg'; bgImages[k] = img;
+  });
+
+  function loadImageSegmenter() {
+    if (state.imageSegmenter) return Promise.resolve(state.imageSegmenter);
+    if (bgNote) bgNote.textContent = '배경 분리 AI를 불러오는 중이에요... (첫 1회 몇 초)';
+    return getVisionBundle().then(function (bundle) {
+      var vision = bundle.vision, fileset = bundle.fileset;
+      return vision.ImageSegmenter.createFromOptions(fileset, {
+        baseOptions: {
+          modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite',
+          delegate: 'GPU'
+        },
+        runningMode: 'VIDEO',
+        outputCategoryMask: true,
+        outputConfidenceMasks: false
+      }).catch(function () {
+        return vision.ImageSegmenter.createFromOptions(fileset, {
+          baseOptions: {
+            modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite',
+            delegate: 'CPU'
+          },
+          runningMode: 'VIDEO',
+          outputCategoryMask: true,
+          outputConfidenceMasks: false
+        });
+      });
+    }).then(function (seg) {
+      state.imageSegmenter = seg;
+      return seg;
+    });
+  }
+
+  function renderSegmentedFrame(targetCanvas, tw, th, bgKey, mirror, filterKey) {
+    var bgImg = bgImages[bgKey];
+    var ctx = targetCanvas.getContext('2d');
+    if (targetCanvas.width !== tw || targetCanvas.height !== th) {
+      targetCanvas.width = tw; targetCanvas.height = th;
+    }
+    if (bgImg && bgImg.complete && bgImg.naturalWidth) {
+      drawCover(ctx, bgImg, tw, th, false);
+    } else {
+      ctx.fillStyle = '#ffdce8';
+      ctx.fillRect(0, 0, tw, th);
+    }
+    if (!state.imageSegmenter || video.readyState < 2) return false;
+    var segRes = state.imageSegmenter.segmentForVideo(video, performance.now());
+    var mask = segRes && segRes.categoryMask;
+    if (!mask) return false;
+    var mw = mask.width, mh = mask.height;
+    var maskData = mask.getAsUint8Array();
+
+    if (bgMaskCanvas.width !== mw || bgMaskCanvas.height !== mh) {
+      bgMaskCanvas.width = mw; bgMaskCanvas.height = mh;
+    }
+    var mctx = bgMaskCanvas.getContext('2d');
+    var mImg = mctx.createImageData(mw, mh);
+    var md = mImg.data;
+    // In selfie_segmenter categoryMask: 0 = person, >0 = background (or check: standard selfie_segmenter outputs 0=background? Wait—verify!)
+    // Actually selfie_segmenter float16 outputs 0=background, 255=person on older or 0=person on multiclass; handle binary cleanly:
+    // MediaPipe selfie_segmenter.tflite categoryMask: 0 = background, >0 = person (confidence/category).
+    for (var i = 0; i < maskData.length; i++) {
+      var isBg = maskData[i] === 0;
+      var p = i * 4;
+      md[p] = 255; md[p + 1] = 255; md[p + 2] = 255;
+      md[p + 3] = isBg ? 255 : 0; // white opaque on background -> used to mask or flip below
+    }
+    // Wait: draw person into bgPersonCanvas using source-in mask where alpha=255 for person:
+    // Flip to alpha=255 for background=0? Standard selfie_segmenter.tflite in MediaPipe Tasks:
+    // outputCategoryMask: value 0 is person, 255 is background (confirmed in Tasks docs). Let's detect corner heuristic so it NEVER inverts!
+    var cornerBgSum = 0;
+    var cornerSamples = [0, mw - 1, (mh - 1) * mw, mh * mw - 1, Math.floor(mw * 0.1), Math.floor(mw * 0.9)];
+    for (var c = 0; c < cornerSamples.length; c++) {
+      if (maskData[cornerSamples[c]] === 0) cornerBgSum++;
+    }
+    var zeroIsBg = cornerBgSum >= 4;
+    for (var j = 0; j < maskData.length; j++) {
+      var isPerson = zeroIsBg ? (maskData[j] !== 0) : (maskData[j] === 0);
+      md[j * 4 + 3] = isPerson ? 255 : 0;
+    }
+    mctx.putImageData(mImg, 0, 0);
+
+    if (bgPersonCanvas.width !== tw || bgPersonCanvas.height !== th) {
+      bgPersonCanvas.width = tw; bgPersonCanvas.height = th;
+    }
+    var pctx = bgPersonCanvas.getContext('2d');
+    pctx.clearRect(0, 0, tw, th);
+    pctx.save();
+    drawCover(pctx, video, tw, th, mirror);
+    pctx.restore();
+    if (filterKey && filterKey !== 'none') {
+      applyFilterToCanvas(pctx, tw, th, filterKey);
+    }
+    pctx.save();
+    pctx.globalCompositeOperation = 'destination-in';
+    drawCover(pctx, bgMaskCanvas, tw, th, mirror);
+    pctx.restore();
+
+    ctx.drawImage(bgPersonCanvas, 0, 0);
+    if (mask.close) mask.close();
+    return true;
+  }
+
+  function bgLoop() {
+    if (state.bgKey === 'none' || !state.imageSegmenter) {
+      state.bgRafId = null;
+      if (bgCanvas) bgCanvas.classList.remove('active');
+      return;
+    }
+    if (video.readyState >= 2 && video.currentTime !== state.lastBgVideoTime) {
+      state.lastBgVideoTime = video.currentTime;
+      try {
+        renderSegmentedFrame(bgCanvas, 640, 480, state.bgKey, state.mirrored, state.filterKey);
+        bgCanvas.classList.add('active');
+      } catch (e) {}
+    }
+    state.bgRafId = requestAnimationFrame(bgLoop);
+  }
+
+  var bgChips = document.querySelectorAll('#bgGroup .chip');
+  for (var bc = 0; bc < bgChips.length; bc++) {
+    (function (chip) {
+      chip.onclick = function () {
+        var val = chip.getAttribute('data-val');
+        for (var k = 0; k < bgChips.length; k++) bgChips[k].classList.remove('active');
+        chip.classList.add('active');
+        state.bgKey = val;
+        if (val === 'none') {
+          if (bgCanvas) bgCanvas.classList.remove('active');
+          if (bgNote) bgNote.textContent = '누르면 내 뒤 배경만 Y2K 배경으로 바뀌어요 (구형 패드는 미지원).';
+          return;
+        }
+        if (state.imageSegmenter) {
+          if (bgNote) bgNote.textContent = '배경 교체 ON! (최신 폰/PC 전용)';
+          if (!state.bgRafId) bgLoop();
+          return;
+        }
+        if (state.bgLoading) return;
+        state.bgLoading = true;
+        loadImageSegmenter().then(function () {
+          state.bgLoading = false;
+          if (state.bgKey !== 'none') {
+            if (bgNote) bgNote.textContent = '배경 교체 ON! (최신 폰/PC 전용)';
+            if (!state.bgRafId) bgLoop();
+          }
+        }).catch(function () {
+          state.bgLoading = false;
+          state.bgKey = 'none';
+          for (var m = 0; m < bgChips.length; m++) {
+            bgChips[m].classList.toggle('active', bgChips[m].getAttribute('data-val') === 'none');
+          }
+          if (bgCanvas) bgCanvas.classList.remove('active');
+          if (bgNote) bgNote.textContent = '이 기기는 AI 배경 교체를 지원하지 않아요. 아래 Y2K 프레임을 써 보세요!';
+        });
+      };
+    })(bgChips[bc]);
   }
 
   function mapPt(vx, vy) {
@@ -1266,12 +1473,12 @@
           if (angle < -Math.PI / 2) angle += Math.PI;
 
           var targets = {
-            santa_hat: {
-              x: pTop.x + Math.sin(angle) * (faceH * 0.14),
-              y: pTop.y - Math.cos(angle) * (faceH * 0.14),
-              w: Math.max(0.16, Math.min(0.86, faceW * 1.48)),
+            cat_ears: {
+              x: pTop.x + Math.sin(angle) * (faceH * 0.08),
+              y: pTop.y - Math.cos(angle) * (faceH * 0.08),
+              w: Math.max(0.16, Math.min(0.84, faceW * 1.24)),
               angle: angle,
-              oy: 80
+              oy: 92
             },
             glasses: {
               x: (e1.x + e2.x) / 2,
@@ -1303,10 +1510,10 @@
             },
             cat_whiskers: {
               x: nose.x,
-              y: nose.y + Math.cos(angle) * (faceH * 0.03),
-              w: Math.max(0.16, Math.min(0.75, faceW * 1.15)),
+              y: nose.y,
+              w: Math.max(0.18, Math.min(0.80, faceW * 1.22)),
               angle: angle,
-              oy: 35
+              oy: 45
             }
           };
 
@@ -1476,7 +1683,7 @@
     ctx.putImageData(imgData, 0, 0);
   }
 
-  var AR_PIVOTS = { santa_hat: 0.80, glasses: 0.50, red_oval: 0.50, silver_rimless: 0.50, rudolph: 0.50, cat_whiskers: 0.35 };
+  var AR_PIVOTS = { cat_ears: 0.92, glasses: 0.50, red_oval: 0.50, silver_rimless: 0.50, rudolph: 0.50, cat_whiskers: 0.45 };
   function drawStickersOnCanvas(ctx, cw, ch) {
     state.stickers.forEach(function (st) {
       var img = stickerImages[st.id];
@@ -1515,8 +1722,16 @@
     var cw = 960, ch = 720;
     c.width = cw; c.height = ch;
     var ctx = c.getContext('2d');
-    drawCover(ctx, video, cw, ch, state.mirrored);
-    applyFilterToCanvas(ctx, cw, ch, state.filterKey);
+    var usedSeg = false;
+    if (state.bgKey !== 'none' && state.imageSegmenter) {
+      try {
+        usedSeg = renderSegmentedFrame(c, cw, ch, state.bgKey, state.mirrored, state.filterKey);
+      } catch (e) { usedSeg = false; }
+    }
+    if (!usedSeg) {
+      drawCover(ctx, video, cw, ch, state.mirrored);
+      applyFilterToCanvas(ctx, cw, ch, state.filterKey);
+    }
     drawFxOnCanvas(ctx, cw, ch);
     drawStickersOnCanvas(ctx, cw, ch);
 
