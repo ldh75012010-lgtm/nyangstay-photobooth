@@ -1521,14 +1521,11 @@
   bindChipGroup('timerGroup', function (v) { state.timerSec = parseInt(v, 10); updateShotLabels(); });
   bindChipGroup('layoutGroup', function (v) { state.layout = v; });
   function applyLiveVideoFilter(v) {
-    // Legacy tablets skip real-time CSS filter during preview so camera stays smooth;
-    // the selected filter (e.g. 뽀샤시 쿨톤) is still baked into every captured photo.
-    if (legacyFastMode) {
-      video.style.filter = 'none';
-      return;
-    }
-    if (v === 'cool_bright') video.style.filter = 'brightness(1.16) contrast(1.06) saturate(1.03) hue-rotate(-3deg)';
-    else if (v === 'warm') video.style.filter = 'sepia(0.22) contrast(1.06) brightness(1.03) saturate(1.08)';
+    // Legacy tablets skip only the heavy default cool_bright filter during preview for speed,
+    // while still baking cool_bright into captured photos. Film/BW show live when chosen.
+    if (v === 'cool_bright') {
+      video.style.filter = legacyFastMode ? 'none' : 'brightness(1.16) contrast(1.06) saturate(1.03) hue-rotate(-3deg)';
+    } else if (v === 'warm') video.style.filter = 'sepia(0.22) contrast(1.06) brightness(1.03) saturate(1.08)';
     else if (v === 'bw') video.style.filter = 'grayscale(1) contrast(1.08)';
     else video.style.filter = 'none';
   }
