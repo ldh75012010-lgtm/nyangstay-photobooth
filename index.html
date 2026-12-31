@@ -668,23 +668,6 @@
       </div>
 
       <div class="section">
-        <div class="section-label"><span>프레임 색 / Y2K 프레임</span></div>
-        <div class="chip-group" id="frameGroup">
-          <div class="chip active" data-val="cream"><span class="swatch-dot" style="background:#faf6ee;"></span>크림</div>
-          <div class="chip" data-val="black"><span class="swatch-dot" style="background:#1c1b1a;"></span>블랙</div>
-          <div class="chip" data-val="red"><span class="swatch-dot" style="background:#8f211c;"></span>레드</div>
-          <div class="chip" data-val="pink"><span class="swatch-dot" style="background:#f4d4da;"></span>핑크</div>
-          <div class="chip" data-val="y2k_pink">💗프리쿠라</div>
-          <div class="chip" data-val="y2k_cyber">💠사이버</div>
-          <div class="chip" data-val="y2k_lavender">🦋라벤더</div>
-          <div class="chip" data-val="y2k_retro">🪟레트로UI</div>
-          <div class="chip" data-val="y2k_chrome">🤍크롬하트</div>
-          <div class="chip" data-val="y2k_pixelcat">💙픽셀냥</div>
-          <div class="chip" data-val="y2k_collage">💿90s콜라주</div>
-        </div>
-      </div>
-
-      <div class="section">
         <div class="section-label"><span>내리는 효과</span></div>
         <div class="chip-group" id="fxGroup">
           <div class="chip active" data-val="none">없음</div>
@@ -738,6 +721,23 @@
           <img id="resultImg" alt="냥스테이 네컷 결과" />
         </div>
       </div>
+      <div class="result-bg-card" id="resultFrameCard">
+        <div class="result-bg-title">🖼️ 프레임 선택</div>
+        <div class="chip-group" id="resultFrameGroup" style="justify-content:center;">
+          <div class="chip active" data-val="cream"><span class="swatch-dot" style="background:#faf6ee;"></span>크림</div>
+          <div class="chip" data-val="black"><span class="swatch-dot" style="background:#1c1b1a;"></span>블랙</div>
+          <div class="chip" data-val="red"><span class="swatch-dot" style="background:#8f211c;"></span>레드</div>
+          <div class="chip" data-val="pink"><span class="swatch-dot" style="background:#f4d4da;"></span>핑크</div>
+          <div class="chip" data-val="y2k_pink">💗프리쿠라</div>
+          <div class="chip" data-val="y2k_cyber">💠사이버</div>
+          <div class="chip" data-val="y2k_lavender">🦋라벤더</div>
+          <div class="chip" data-val="y2k_retro">🪟레트로UI</div>
+          <div class="chip" data-val="y2k_chrome">🤍크롬하트</div>
+          <div class="chip" data-val="y2k_pixelcat">💙픽셀냥</div>
+          <div class="chip" data-val="y2k_collage">💿90s콜라주</div>
+        </div>
+      </div>
+
       <div class="result-bg-card hidden" id="resultBgCard">
         <div class="result-bg-title">✨ 사진 배경 변경하실건가요?</div>
         <div class="result-bg-yn" id="resultBgYn">
@@ -1671,6 +1671,22 @@
   var resultFramePicker = document.getElementById('resultFramePicker');
   var resultBgStatus = document.getElementById('resultBgStatus');
   var resultBgChips = document.querySelectorAll('#resultBgGroup .chip');
+  var resultFrameChips = document.querySelectorAll('#resultFrameGroup .chip');
+
+  function syncResultFrameChips() {
+    for (var fi = 0; fi < resultFrameChips.length; fi++) {
+      resultFrameChips[fi].classList.toggle('active', resultFrameChips[fi].getAttribute('data-val') === state.frameKey);
+    }
+  }
+  for (var rfc = 0; rfc < resultFrameChips.length; rfc++) {
+    (function (chip) {
+      chip.onclick = function () {
+        state.frameKey = chip.getAttribute('data-val');
+        syncResultFrameChips();
+        renderStripAndDeliver(true);
+      };
+    })(resultFrameChips[rfc]);
+  }
 
   // Hide post-shoot AI background prompt completely on legacy tablets (e.g. Android 4.2 / Firefox 68)
   function supportsBgAi() {
@@ -1914,6 +1930,7 @@
         if (!isUpdateOnly) {
           shootView.classList.add('hidden');
           resultView.classList.add('active');
+          syncResultFrameChips();
           if (bgAiSupported && resultBgCard) {
             resultBgCard.classList.remove('hidden');
             if (resultBgYn) resultBgYn.style.display = 'flex';
