@@ -1449,6 +1449,7 @@
   // --- Controls ---
   function bindChipGroup(id, cb) {
     var box = document.getElementById(id);
+    if (!box) return;
     var chips = box.querySelectorAll('.chip');
     for (var i = 0; i < chips.length; i++) {
       (function (chip) {
@@ -1463,7 +1464,6 @@
 
   bindChipGroup('timerGroup', function (v) { state.timerSec = parseInt(v, 10); updateShotLabels(); });
   bindChipGroup('layoutGroup', function (v) { state.layout = v; });
-  bindChipGroup('frameGroup', function (v) { state.frameKey = v; });
   bindChipGroup('filterGroup', function (v) {
     state.filterKey = v;
     if (v === 'cool_bright') video.style.filter = 'brightness(1.16) contrast(1.06) saturate(1.03) hue-rotate(-3deg)';
