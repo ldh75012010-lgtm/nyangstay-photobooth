@@ -1645,13 +1645,9 @@
     shootOneBtn.disabled = true;
     var idx = state.activeShot;
 
-    // Expand camera into FULLSCREEN FOCUS MODE so user sees themselves huge while posing!
-    stageWrap.classList.add('focus-mode');
-
     runCountdown(state.timerSec, function () {
       captureSingleFrame(idx);
       setTimeout(function () {
-        stageWrap.classList.remove('focus-mode');
         state.shooting = false;
         shootOneBtn.disabled = false;
         advanceAfterShot();
