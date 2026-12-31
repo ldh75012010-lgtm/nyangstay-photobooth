@@ -148,19 +148,6 @@
   }
   #video.mirrored { transform: scaleX(-1); }
 
-  /* Real-time Y2K background replacement canvas (modern devices) */
-  #bgCanvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    pointer-events: none;
-    z-index: 2;
-    display: none;
-  }
-  #bgCanvas.active { display: block; }
-
   /* Falling snow / stars / hearts / sparkles live canvas */
   #fxCanvas {
     position: absolute;
@@ -546,6 +533,41 @@
   .strip-paper.delivered { transform: translateY(0%); }
   .strip-paper img { display: block; max-width: 100%; height: auto; max-height: 540px; margin: 0 auto; border-radius: 3px; }
   .result-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 10px; }
+  .result-bg-card {
+    margin: 12px auto 6px;
+    padding: 12px 14px;
+    max-width: 520px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.22);
+    text-align: center;
+  }
+  .result-bg-card.hidden { display: none; }
+  .result-bg-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: #fff6e9;
+    margin-bottom: 10px;
+  }
+  .result-bg-yn { display: flex; gap: 10px; justify-content: center; }
+  .result-bg-yn button {
+    border: none;
+    border-radius: 999px;
+    padding: 9px 24px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .btn-bg-yes { background: #ffd43b; color: #2b1d14; }
+  .btn-bg-no { background: rgba(255,255,255,0.22); color: #fff; }
+  .result-frame-picker {
+    display: none;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255,255,255,0.18);
+  }
+  .result-frame-picker.open { display: block; }
+  .result-frame-picker .chip-group { justify-content: center; }
   .btn-action { border: none; border-radius: 10px; padding: 12px 18px; font-size: 14px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.28); }
   .btn-save { background: #faf6ee; color: #241914; }
   .btn-qr { background: #ffd43b; color: #1f1a06; }
@@ -582,7 +604,6 @@
     <div class="cam-col panel">
       <div class="stage-wrap" id="stageWrap">
         <video id="video" autoplay playsinline muted class="mirrored"></video>
-        <canvas id="bgCanvas"></canvas>
         <canvas id="fxCanvas"></canvas>
         <div class="sticker-layer" id="stickerLayer"></div>
 
@@ -644,21 +665,6 @@
           <div class="chip" data-val="warm">필름</div>
           <div class="chip" data-val="bw">흑백</div>
         </div>
-      </div>
-
-      <div class="section" id="bgSection">
-        <div class="section-label"><span>카메라 배경 교체 (Y2K)</span></div>
-        <div class="chip-group" id="bgGroup">
-          <div class="chip active" data-val="none">없음</div>
-          <div class="chip" data-val="y2k_pink">💗프리쿠라</div>
-          <div class="chip" data-val="y2k_cyber">💠사이버</div>
-          <div class="chip" data-val="y2k_lavender">🦋라벤더</div>
-          <div class="chip" data-val="y2k_retro">🪟레트로UI</div>
-          <div class="chip" data-val="y2k_chrome">🤍크롬하트</div>
-          <div class="chip" data-val="y2k_pixelcat">💙픽셀냥</div>
-          <div class="chip" data-val="y2k_collage">💿90s콜라주</div>
-        </div>
-        <div class="ar-note" id="bgNote">누르면 내 뒤 배경만 Y2K 배경으로 바뀌어요 (구형 패드는 미지원).</div>
       </div>
 
       <div class="section">
@@ -732,6 +738,29 @@
           <img id="resultImg" alt="냥스테이 네컷 결과" />
         </div>
       </div>
+      <div class="result-bg-card" id="resultBgCard">
+        <div class="result-bg-title">🎨 배경 변경하실건가요?</div>
+        <div class="result-bg-yn" id="resultBgYn">
+          <button type="button" class="btn-bg-yes" id="bgChangeYesBtn">네</button>
+          <button type="button" class="btn-bg-no" id="bgChangeNoBtn">아니오</button>
+        </div>
+        <div class="result-frame-picker" id="resultFramePicker">
+          <div class="chip-group" id="resultFrameGroup">
+            <div class="chip" data-val="cream"><span class="swatch-dot" style="background:#faf6ee;"></span>크림</div>
+            <div class="chip" data-val="black"><span class="swatch-dot" style="background:#1c1b1a;"></span>블랙</div>
+            <div class="chip" data-val="red"><span class="swatch-dot" style="background:#8f211c;"></span>레드</div>
+            <div class="chip" data-val="pink"><span class="swatch-dot" style="background:#f4d4da;"></span>핑크</div>
+            <div class="chip" data-val="y2k_pink">💗프리쿠라</div>
+            <div class="chip" data-val="y2k_cyber">💠사이버</div>
+            <div class="chip" data-val="y2k_lavender">🦋라벤더</div>
+            <div class="chip" data-val="y2k_retro">🪟레트로UI</div>
+            <div class="chip" data-val="y2k_chrome">🤍크롬하트</div>
+            <div class="chip" data-val="y2k_pixelcat">💙픽셀냥</div>
+            <div class="chip" data-val="y2k_collage">💿90s콜라주</div>
+          </div>
+        </div>
+      </div>
+
       <div class="result-actions">
         <button class="btn-action btn-save" id="downloadBtn" type="button">사진 저장 (PNG)</button>
         <button class="btn-action btn-qr" id="makeQrBtn" type="button">QR 코드 만들기</button>
@@ -813,11 +842,6 @@
     frameKey: 'cream',
     filterKey: 'none',
     fxMode: 'none',
-    bgKey: 'none',
-    imageSegmenter: null,
-    bgLoading: false,
-    bgRafId: null,
-    lastBgVideoTime: -1,
     mirrored: true,
     activeShot: 0,
     shots: [null, null, null, null],
@@ -1250,202 +1274,6 @@
     });
   }
 
-  // --- Real-time Y2K Background Replacement (MediaPipe ImageSegmenter) ---
-  var bgSection = document.getElementById('bgSection');
-  var bgCanvas = document.getElementById('bgCanvas');
-  var bgNote = document.getElementById('bgNote');
-
-  // Auto-hide Y2K camera background replacement category on legacy devices (e.g. Android 4.2 / Firefox 68)
-  function supportsBgSegmentation() {
-    var ua = navigator.userAgent || '';
-    if (/Android\s+[2345]\./i.test(ua)) return false;
-    var ffMatch = ua.match(/Firefox\/(\d+)/i);
-    if (ffMatch && parseInt(ffMatch[1], 10) < 75) return false;
-    if (typeof WebAssembly !== 'object') return false;
-    try {
-      // Dynamic import syntax check without executing network fetch
-      new Function('return import("")');
-      return true;
-    } catch (e) {
-      return false;
-    }
-  }
-  var bgSupported = supportsBgSegmentation();
-  if (!bgSupported && bgSection) {
-    bgSection.style.display = 'none';
-  }
-  var bgImages = {};
-  var bgMaskCanvas = document.createElement('canvas');
-  var bgPersonCanvas = document.createElement('canvas');
-  ['y2k_pink','y2k_cyber','y2k_lavender','y2k_retro','y2k_chrome','y2k_pixelcat','y2k_collage'].forEach(function (k) {
-    var img = new Image(); img.crossOrigin = 'anonymous'; img.src = 'frames/' + k + '.jpg'; bgImages[k] = img;
-  });
-
-  function loadImageSegmenter() {
-    if (state.imageSegmenter) return Promise.resolve(state.imageSegmenter);
-    if (bgNote) bgNote.textContent = '배경 분리 AI를 불러오는 중이에요... (첫 1회 몇 초)';
-    return getVisionBundle().then(function (bundle) {
-      var vision = bundle.vision, fileset = bundle.fileset;
-      var modelUrl = 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite';
-      return vision.ImageSegmenter.createFromOptions(fileset, {
-        baseOptions: {
-          modelAssetPath: modelUrl,
-          delegate: 'GPU'
-        },
-        runningMode: 'VIDEO',
-        outputCategoryMask: false,
-        outputConfidenceMasks: true
-      }).catch(function () {
-        return vision.ImageSegmenter.createFromOptions(fileset, {
-          baseOptions: {
-            modelAssetPath: modelUrl,
-            delegate: 'CPU'
-          },
-          runningMode: 'VIDEO',
-          outputCategoryMask: false,
-          outputConfidenceMasks: true
-        });
-      });
-    }).then(function (seg) {
-      state.imageSegmenter = seg;
-      return seg;
-    });
-  }
-
-  function renderSegmentedFrame(targetCanvas, tw, th, bgKey, mirror, filterKey) {
-    var bgImg = bgImages[bgKey];
-    var ctx = targetCanvas.getContext('2d');
-    if (targetCanvas.width !== tw || targetCanvas.height !== th) {
-      targetCanvas.width = tw; targetCanvas.height = th;
-    }
-    if (bgImg && bgImg.complete && bgImg.naturalWidth) {
-      drawCover(ctx, bgImg, tw, th, false);
-    } else {
-      ctx.fillStyle = '#ffdce8';
-      ctx.fillRect(0, 0, tw, th);
-    }
-    if (!state.imageSegmenter || video.readyState < 2) return false;
-    var segRes = state.imageSegmenter.segmentForVideo(video, performance.now());
-    var confMasks = segRes && segRes.confidenceMasks;
-    if (!confMasks || !confMasks.length) return false;
-
-    // multiclass confidenceMasks[0] is ALWAYS background probability (0.0=person .. 1.0=background)
-    var bgMask = confMasks[0];
-    var mw = bgMask.width, mh = bgMask.height;
-    var bgData = bgMask.getAsFloat32Array();
-
-    if (bgMaskCanvas.width !== mw || bgMaskCanvas.height !== mh) {
-      bgMaskCanvas.width = mw; bgMaskCanvas.height = mh;
-    }
-    var mctx = bgMaskCanvas.getContext('2d');
-    var mImg = mctx.createImageData(mw, mh);
-    var md = mImg.data;
-    for (var i = 0; i < bgData.length; i++) {
-      var personConf = 1.0 - bgData[i];
-      // Smooth anti-aliased threshold (keeps hair & bright face cleanly, softens background edge)
-      var t = (personConf - 0.25) / (0.68 - 0.25);
-      if (t < 0) t = 0;
-      else if (t > 1) t = 1;
-      var smooth = t * t * (3 - 2 * t);
-      var p = i * 4;
-      md[p] = 255; md[p + 1] = 255; md[p + 2] = 255;
-      md[p + 3] = Math.round(smooth * 255);
-    }
-    mctx.putImageData(mImg, 0, 0);
-
-    // Compute exact SAME source cover crop rect used by video so mask aligns pixel-for-pixel
-    var vw = video.videoWidth || tw;
-    var vh = video.videoHeight || th;
-    var sRatio = vw / vh, tRatio = tw / th;
-    var sx = 0, sy = 0, sW = vw, sH = vh;
-    if (sRatio > tRatio) { sW = vh * tRatio; sx = (vw - sW) / 2; }
-    else { sH = vw / tRatio; sy = (vh - sH) / 2; }
-    var msx = (sx / vw) * mw;
-    var msy = (sy / vh) * mh;
-    var msW = (sW / vw) * mw;
-    var msH = (sH / vh) * mh;
-
-    if (bgPersonCanvas.width !== tw || bgPersonCanvas.height !== th) {
-      bgPersonCanvas.width = tw; bgPersonCanvas.height = th;
-    }
-    var pctx = bgPersonCanvas.getContext('2d');
-    pctx.clearRect(0, 0, tw, th);
-    pctx.save();
-    if (mirror) { pctx.translate(tw, 0); pctx.scale(-1, 1); }
-    pctx.drawImage(video, sx, sy, sW, sH, 0, 0, tw, th);
-    pctx.restore();
-    if (filterKey && filterKey !== 'none') {
-      applyFilterToCanvas(pctx, tw, th, filterKey);
-    }
-    pctx.save();
-    pctx.globalCompositeOperation = 'destination-in';
-    if ('filter' in pctx) pctx.filter = 'blur(1.2px)';
-    if (mirror) { pctx.translate(tw, 0); pctx.scale(-1, 1); }
-    pctx.drawImage(bgMaskCanvas, msx, msy, msW, msH, 0, 0, tw, th);
-    pctx.restore();
-
-    ctx.drawImage(bgPersonCanvas, 0, 0);
-    for (var cm = 0; cm < confMasks.length; cm++) {
-      if (confMasks[cm] && confMasks[cm].close) confMasks[cm].close();
-    }
-    return true;
-  }
-
-  function bgLoop() {
-    if (state.bgKey === 'none' || !state.imageSegmenter) {
-      state.bgRafId = null;
-      if (bgCanvas) bgCanvas.classList.remove('active');
-      return;
-    }
-    if (video.readyState >= 2 && video.currentTime !== state.lastBgVideoTime) {
-      state.lastBgVideoTime = video.currentTime;
-      try {
-        renderSegmentedFrame(bgCanvas, 640, 480, state.bgKey, state.mirrored, state.filterKey);
-        bgCanvas.classList.add('active');
-      } catch (e) {}
-    }
-    state.bgRafId = requestAnimationFrame(bgLoop);
-  }
-
-  var bgChips = document.querySelectorAll('#bgGroup .chip');
-  for (var bc = 0; bc < bgChips.length; bc++) {
-    (function (chip) {
-      chip.onclick = function () {
-        var val = chip.getAttribute('data-val');
-        for (var k = 0; k < bgChips.length; k++) bgChips[k].classList.remove('active');
-        chip.classList.add('active');
-        state.bgKey = val;
-        if (val === 'none') {
-          if (bgCanvas) bgCanvas.classList.remove('active');
-          if (bgNote) bgNote.textContent = '누르면 내 뒤 배경만 Y2K 배경으로 바뀌어요 (구형 패드는 미지원).';
-          return;
-        }
-        if (state.imageSegmenter) {
-          if (bgNote) bgNote.textContent = '배경 교체 ON! (최신 폰/PC 전용)';
-          if (!state.bgRafId) bgLoop();
-          return;
-        }
-        if (state.bgLoading) return;
-        state.bgLoading = true;
-        loadImageSegmenter().then(function () {
-          state.bgLoading = false;
-          if (state.bgKey !== 'none') {
-            if (bgNote) bgNote.textContent = '배경 교체 ON! (최신 폰/PC 전용)';
-            if (!state.bgRafId) bgLoop();
-          }
-        }).catch(function () {
-          state.bgLoading = false;
-          state.bgKey = 'none';
-          for (var m = 0; m < bgChips.length; m++) {
-            bgChips[m].classList.toggle('active', bgChips[m].getAttribute('data-val') === 'none');
-          }
-          if (bgCanvas) bgCanvas.classList.remove('active');
-          if (bgNote) bgNote.textContent = '이 기기는 AI 배경 교체를 지원하지 않아요. 아래 Y2K 프레임을 써 보세요!';
-        });
-      };
-    })(bgChips[bc]);
-  }
-
   function mapPt(vx, vy) {
     var vw = video.videoWidth || 4;
     var vh = video.videoHeight || 3;
@@ -1753,16 +1581,8 @@
     var cw = 960, ch = 720;
     c.width = cw; c.height = ch;
     var ctx = c.getContext('2d');
-    var usedSeg = false;
-    if (state.bgKey !== 'none' && state.imageSegmenter) {
-      try {
-        usedSeg = renderSegmentedFrame(c, cw, ch, state.bgKey, state.mirrored, state.filterKey);
-      } catch (e) { usedSeg = false; }
-    }
-    if (!usedSeg) {
-      drawCover(ctx, video, cw, ch, state.mirrored);
-      applyFilterToCanvas(ctx, cw, ch, state.filterKey);
-    }
+    drawCover(ctx, video, cw, ch, state.mirrored);
+    applyFilterToCanvas(ctx, cw, ch, state.filterKey);
     drawFxOnCanvas(ctx, cw, ch);
     drawStickersOnCanvas(ctx, cw, ch);
 
@@ -1833,7 +1653,41 @@
     return d.getFullYear() + '.' + m + '.' + day;
   }
 
-  function renderStripAndDeliver() {
+  var resultBgCard = document.getElementById('resultBgCard');
+  var resultBgYn = document.getElementById('resultBgYn');
+  var resultFramePicker = document.getElementById('resultFramePicker');
+  var resultFrameChips = document.querySelectorAll('#resultFrameGroup .chip');
+
+  function syncResultFrameChips() {
+    for (var i = 0; i < resultFrameChips.length; i++) {
+      resultFrameChips[i].classList.toggle('active', resultFrameChips[i].getAttribute('data-val') === state.frameKey);
+    }
+    var mainFrameChips = document.querySelectorAll('#frameGroup .chip');
+    for (var j = 0; j < mainFrameChips.length; j++) {
+      mainFrameChips[j].classList.toggle('active', mainFrameChips[j].getAttribute('data-val') === state.frameKey);
+    }
+  }
+
+  document.getElementById('bgChangeYesBtn').onclick = function () {
+    if (resultBgYn) resultBgYn.style.display = 'none';
+    if (resultFramePicker) resultFramePicker.classList.add('open');
+    syncResultFrameChips();
+  };
+  document.getElementById('bgChangeNoBtn').onclick = function () {
+    if (resultBgCard) resultBgCard.classList.add('hidden');
+  };
+
+  for (var rf = 0; rf < resultFrameChips.length; rf++) {
+    (function (chip) {
+      chip.onclick = function () {
+        state.frameKey = chip.getAttribute('data-val');
+        syncResultFrameChips();
+        renderStripAndDeliver(true);
+      };
+    })(resultFrameChips[rf]);
+  }
+
+  function renderStripAndDeliver(isUpdateOnly) {
     var f = FRAMES[state.frameKey] || FRAMES.cream;
     var canvas = document.getElementById('stripCanvas');
     var pad = 34, gap = 22, footerH = 110;
@@ -1864,10 +1718,16 @@
         state.resultDataUrl = canvas.toDataURL('image/png');
         resultImg.src = state.resultDataUrl;
         qrBox.classList.remove('active');
-        shootView.classList.add('hidden');
-        resultView.classList.add('active');
-        stripPaper.classList.remove('delivered');
-        setTimeout(function () { stripPaper.classList.add('delivered'); }, 120);
+        if (!isUpdateOnly) {
+          shootView.classList.add('hidden');
+          resultView.classList.add('active');
+          if (resultBgCard) resultBgCard.classList.remove('hidden');
+          if (resultBgYn) resultBgYn.style.display = 'flex';
+          if (resultFramePicker) resultFramePicker.classList.remove('open');
+          syncResultFrameChips();
+          stripPaper.classList.remove('delivered');
+          setTimeout(function () { stripPaper.classList.add('delivered'); }, 120);
+        }
       }
 
       for (var i = 0; i < 4; i++) {
