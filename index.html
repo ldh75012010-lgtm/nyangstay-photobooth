@@ -738,18 +738,15 @@
           <img id="resultImg" alt="냥스테이 네컷 결과" />
         </div>
       </div>
-      <div class="result-bg-card" id="resultBgCard">
-        <div class="result-bg-title">🎨 배경 변경하실건가요?</div>
+      <div class="result-bg-card hidden" id="resultBgCard">
+        <div class="result-bg-title">✨ 사진 배경 변경하실건가요?</div>
         <div class="result-bg-yn" id="resultBgYn">
           <button type="button" class="btn-bg-yes" id="bgChangeYesBtn">네</button>
           <button type="button" class="btn-bg-no" id="bgChangeNoBtn">아니오</button>
         </div>
         <div class="result-frame-picker" id="resultFramePicker">
-          <div class="chip-group" id="resultFrameGroup">
-            <div class="chip" data-val="cream"><span class="swatch-dot" style="background:#faf6ee;"></span>크림</div>
-            <div class="chip" data-val="black"><span class="swatch-dot" style="background:#1c1b1a;"></span>블랙</div>
-            <div class="chip" data-val="red"><span class="swatch-dot" style="background:#8f211c;"></span>레드</div>
-            <div class="chip" data-val="pink"><span class="swatch-dot" style="background:#f4d4da;"></span>핑크</div>
+          <div class="chip-group" id="resultBgGroup">
+            <div class="chip active" data-val="none">원본</div>
             <div class="chip" data-val="y2k_pink">💗프리쿠라</div>
             <div class="chip" data-val="y2k_cyber">💠사이버</div>
             <div class="chip" data-val="y2k_lavender">🦋라벤더</div>
@@ -758,6 +755,7 @@
             <div class="chip" data-val="y2k_pixelcat">💙픽셀냥</div>
             <div class="chip" data-val="y2k_collage">💿90s콜라주</div>
           </div>
+          <div class="ar-note" id="resultBgStatus" style="margin-top:8px; color:#ffe6a7;">원하는 Y2K 배경을 누르면 사진 속 내 뒤 배경이 바뀌어요! (무료 · 고양이/소품 유지)</div>
         </div>
       </div>
 
@@ -845,6 +843,12 @@
     mirrored: true,
     activeShot: 0,
     shots: [null, null, null, null],
+    rawShots: [null, null, null, null],
+    overlayShots: [null, null, null, null],
+    personCutouts: [null, null, null, null],
+    selectedPhotoBg: 'none',
+    imageSegmenter: null,
+    bgBusy: false,
     shooting: false,
     nextUid: 1,
     stickers: [],
@@ -1581,10 +1585,23 @@
     var cw = 960, ch = 720;
     c.width = cw; c.height = ch;
     var ctx = c.getContext('2d');
+
+    // 1) Save clean camera shot (mirrored + filter applied) for AI background replacement
     drawCover(ctx, video, cw, ch, state.mirrored);
     applyFilterToCanvas(ctx, cw, ch, state.filterKey);
-    drawFxOnCanvas(ctx, cw, ch);
-    drawStickersOnCanvas(ctx, cw, ch);
+    state.rawShots[idx] = c.toDataURL('image/jpeg', 0.92);
+    state.personCutouts[idx] = null;
+
+    // 2) Save transparent overlay layer (FX + cat stickers + AR props) so they NEVER get cut off!
+    var oc = document.createElement('canvas');
+    oc.width = cw; oc.height = ch;
+    var octx = oc.getContext('2d');
+    drawFxOnCanvas(octx, cw, ch);
+    drawStickersOnCanvas(octx, cw, ch);
+    state.overlayShots[idx] = oc.toDataURL('image/png');
+
+    // 3) Composite normal shot for immediate preview & legacy tablets
+    ctx.drawImage(oc, 0, 0);
 
     beep(920, 110);
     flashOverlay.classList.remove('flash');
@@ -1656,35 +1673,215 @@
   var resultBgCard = document.getElementById('resultBgCard');
   var resultBgYn = document.getElementById('resultBgYn');
   var resultFramePicker = document.getElementById('resultFramePicker');
-  var resultFrameChips = document.querySelectorAll('#resultFrameGroup .chip');
+  var resultBgStatus = document.getElementById('resultBgStatus');
+  var resultBgChips = document.querySelectorAll('#resultBgGroup .chip');
 
-  function syncResultFrameChips() {
-    for (var i = 0; i < resultFrameChips.length; i++) {
-      resultFrameChips[i].classList.toggle('active', resultFrameChips[i].getAttribute('data-val') === state.frameKey);
+  // Hide post-shoot AI background prompt completely on legacy tablets (e.g. Android 4.2 / Firefox 68)
+  function supportsBgAi() {
+    var ua = navigator.userAgent || '';
+    if (/Android\s+[2345]\./i.test(ua)) return false;
+    var ffMatch = ua.match(/Firefox\/(\d+)/i);
+    if (ffMatch && parseInt(ffMatch[1], 10) < 75) return false;
+    if (typeof WebAssembly !== 'object') return false;
+    try {
+      new Function('return import("")');
+      return true;
+    } catch (e) {
+      return false;
     }
-    var mainFrameChips = document.querySelectorAll('#frameGroup .chip');
-    for (var j = 0; j < mainFrameChips.length; j++) {
-      mainFrameChips[j].classList.toggle('active', mainFrameChips[j].getAttribute('data-val') === state.frameKey);
+  }
+  var bgAiSupported = supportsBgAi();
+
+  function syncResultBgChips() {
+    for (var i = 0; i < resultBgChips.length; i++) {
+      resultBgChips[i].classList.toggle('active', resultBgChips[i].getAttribute('data-val') === state.selectedPhotoBg);
     }
+  }
+
+  function loadImageAsEl(src) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = function () { resolve(img); };
+      img.onerror = reject;
+      img.src = src;
+    });
+  }
+
+  function loadPostImageSegmenter() {
+    if (state.imageSegmenter) return Promise.resolve(state.imageSegmenter);
+    var modelUrl = 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite';
+    return getVisionBundle().then(function (bundle) {
+      var vision = bundle.vision, fileset = bundle.fileset;
+      return vision.ImageSegmenter.createFromOptions(fileset, {
+        baseOptions: { modelAssetPath: modelUrl, delegate: 'GPU' },
+        runningMode: 'IMAGE',
+        outputCategoryMask: false,
+        outputConfidenceMasks: true
+      }).catch(function () {
+        return vision.ImageSegmenter.createFromOptions(fileset, {
+          baseOptions: { modelAssetPath: modelUrl, delegate: 'CPU' },
+          runningMode: 'IMAGE',
+          outputCategoryMask: false,
+          outputConfidenceMasks: true
+        });
+      });
+    }).then(function (seg) {
+      state.imageSegmenter = seg;
+      return seg;
+    });
+  }
+
+  function ensurePersonCutouts() {
+    var needs = false;
+    for (var k = 0; k < 4; k++) {
+      if (!state.personCutouts[k]) { needs = true; break; }
+    }
+    if (!needs) return Promise.resolve();
+    if (resultBgStatus) resultBgStatus.textContent = 'AI로 사람만 깔끔하게 분리하는 중이에요... (첫 1회만 몇 초)';
+    return loadPostImageSegmenter().then(function (seg) {
+      var chain = Promise.resolve();
+      for (var i = 0; i < 4; i++) {
+        (function (idx) {
+          chain = chain.then(function () {
+            if (state.personCutouts[idx] || !state.rawShots[idx]) return;
+            return loadImageAsEl(state.rawShots[idx]).then(function (rawImg) {
+              var cw = rawImg.naturalWidth || 960;
+              var ch = rawImg.naturalHeight || 720;
+              var srcCanvas = document.createElement('canvas');
+              srcCanvas.width = cw; srcCanvas.height = ch;
+              var sctx = srcCanvas.getContext('2d');
+              sctx.drawImage(rawImg, 0, 0, cw, ch);
+
+              var segRes = seg.segment(srcCanvas);
+              var confMasks = segRes && segRes.confidenceMasks;
+              if (!confMasks || !confMasks.length) {
+                state.personCutouts[idx] = state.rawShots[idx];
+                return;
+              }
+              var bgMask = confMasks[0];
+              var mw = bgMask.width, mh = bgMask.height;
+              var bgData = bgMask.getAsFloat32Array();
+              var mc = document.createElement('canvas');
+              mc.width = mw; mc.height = mh;
+              var mctx = mc.getContext('2d');
+              var mImg = mctx.createImageData(mw, mh);
+              var md = mImg.data;
+              for (var p = 0; p < bgData.length; p++) {
+                var personConf = 1.0 - bgData[p];
+                var t = (personConf - 0.24) / (0.66 - 0.24);
+                if (t < 0) t = 0;
+                else if (t > 1) t = 1;
+                var smooth = t * t * (3 - 2 * t);
+                var o = p * 4;
+                md[o] = 255; md[o + 1] = 255; md[o + 2] = 255;
+                md[o + 3] = Math.round(smooth * 255);
+              }
+              mctx.putImageData(mImg, 0, 0);
+              for (var cIdx = 0; cIdx < confMasks.length; cIdx++) {
+                if (confMasks[cIdx] && confMasks[cIdx].close) confMasks[cIdx].close();
+              }
+
+              // Because srcCanvas is ALREADY exact final aspect ratio (960x720), mask aligns 1:1!
+              sctx.save();
+              sctx.globalCompositeOperation = 'destination-in';
+              if ('filter' in sctx) sctx.filter = 'blur(1.2px)';
+              sctx.drawImage(mc, 0, 0, cw, ch);
+              sctx.restore();
+              state.personCutouts[idx] = srcCanvas.toDataURL('image/png');
+            });
+          });
+        })(i);
+      }
+      return chain;
+    });
+  }
+
+  function applyPhotoBackground(bgKey) {
+    if (state.bgBusy) return;
+    state.selectedPhotoBg = bgKey;
+    syncResultBgChips();
+
+    if (bgKey === 'none') {
+      // Restore original photos + overlays cleanly
+      var restorePromises = [];
+      for (var r = 0; r < 4; r++) {
+        (function (idx) {
+          if (!state.rawShots[idx]) return;
+          restorePromises.push(
+            Promise.all([
+              loadImageAsEl(state.rawShots[idx]),
+              state.overlayShots[idx] ? loadImageAsEl(state.overlayShots[idx]) : Promise.resolve(null)
+            ]).then(function (pair) {
+              var c = document.createElement('canvas');
+              c.width = 960; c.height = 720;
+              var ctx = c.getContext('2d');
+              ctx.drawImage(pair[0], 0, 0, 960, 720);
+              if (pair[1]) ctx.drawImage(pair[1], 0, 0, 960, 720);
+              state.shots[idx] = c.toDataURL('image/jpeg', 0.92);
+            })
+          );
+        })(r);
+      }
+      Promise.all(restorePromises).then(function () {
+        if (resultBgStatus) resultBgStatus.textContent = '원본 배경으로 돌아왔어요!';
+        renderStripAndDeliver(true);
+      });
+      return;
+    }
+
+    state.bgBusy = true;
+    var bgUrl = 'frames/' + bgKey + '.jpg';
+    ensurePersonCutouts().then(function () {
+      return loadImageAsEl(bgUrl);
+    }).then(function (bgImg) {
+      var compPromises = [];
+      for (var i = 0; i < 4; i++) {
+        (function (idx) {
+          compPromises.push(
+            Promise.all([
+              loadImageAsEl(state.personCutouts[idx]),
+              state.overlayShots[idx] ? loadImageAsEl(state.overlayShots[idx]) : Promise.resolve(null)
+            ]).then(function (pair) {
+              var c = document.createElement('canvas');
+              c.width = 960; c.height = 720;
+              var ctx = c.getContext('2d');
+              drawCover(ctx, bgImg, 960, 720, false);
+              ctx.drawImage(pair[0], 0, 0, 960, 720);
+              if (pair[1]) ctx.drawImage(pair[1], 0, 0, 960, 720);
+              state.shots[idx] = c.toDataURL('image/jpeg', 0.92);
+            })
+          );
+        })(i);
+      }
+      return Promise.all(compPromises);
+    }).then(function () {
+      state.bgBusy = false;
+      if (resultBgStatus) resultBgStatus.textContent = '배경 변경 완료! 다른 배경도 바로 눌러 보세요 ✨';
+      renderStripAndDeliver(true);
+    }).catch(function () {
+      state.bgBusy = false;
+      state.selectedPhotoBg = 'none';
+      syncResultBgChips();
+      if (resultBgStatus) resultBgStatus.textContent = '이 기기에서 AI 배경 분리에 실패했어요.';
+    });
   }
 
   document.getElementById('bgChangeYesBtn').onclick = function () {
     if (resultBgYn) resultBgYn.style.display = 'none';
     if (resultFramePicker) resultFramePicker.classList.add('open');
-    syncResultFrameChips();
+    syncResultBgChips();
   };
   document.getElementById('bgChangeNoBtn').onclick = function () {
     if (resultBgCard) resultBgCard.classList.add('hidden');
   };
 
-  for (var rf = 0; rf < resultFrameChips.length; rf++) {
+  for (var rb = 0; rb < resultBgChips.length; rb++) {
     (function (chip) {
       chip.onclick = function () {
-        state.frameKey = chip.getAttribute('data-val');
-        syncResultFrameChips();
-        renderStripAndDeliver(true);
+        applyPhotoBackground(chip.getAttribute('data-val'));
       };
-    })(resultFrameChips[rf]);
+    })(resultBgChips[rb]);
   }
 
   function renderStripAndDeliver(isUpdateOnly) {
@@ -1721,10 +1918,15 @@
         if (!isUpdateOnly) {
           shootView.classList.add('hidden');
           resultView.classList.add('active');
-          if (resultBgCard) resultBgCard.classList.remove('hidden');
-          if (resultBgYn) resultBgYn.style.display = 'flex';
-          if (resultFramePicker) resultFramePicker.classList.remove('open');
-          syncResultFrameChips();
+          if (bgAiSupported && resultBgCard) {
+            resultBgCard.classList.remove('hidden');
+            if (resultBgYn) resultBgYn.style.display = 'flex';
+            if (resultFramePicker) resultFramePicker.classList.remove('open');
+            if (resultBgStatus) resultBgStatus.textContent = '원하는 Y2K 배경을 누르면 사진 속 내 뒤 배경이 바뀌어요! (무료 · 고양이/소품 유지)';
+            syncResultBgChips();
+          } else if (resultBgCard) {
+            resultBgCard.classList.add('hidden');
+          }
           stripPaper.classList.remove('delivered');
           setTimeout(function () { stripPaper.classList.add('delivered'); }, 120);
         }
@@ -1780,6 +1982,10 @@
     resultView.classList.remove('active');
     shootView.classList.remove('hidden');
     state.shots = [null, null, null, null];
+    state.rawShots = [null, null, null, null];
+    state.overlayShots = [null, null, null, null];
+    state.personCutouts = [null, null, null, null];
+    state.selectedPhotoBg = 'none';
     state.activeShot = 0;
     updateThumbs();
   };
