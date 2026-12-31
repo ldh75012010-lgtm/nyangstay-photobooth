@@ -929,6 +929,15 @@
     } catch (e) {}
   }
 
+  function isLegacyTablet() {
+    var ua = navigator.userAgent || '';
+    if (/Android\s+[2-5]\./i.test(ua)) return true;
+    var ff = ua.match(/Firefox\/(\d+)/i);
+    if (ff && parseInt(ff[1], 10) < 75) return true;
+    return false;
+  }
+  var legacyFastMode = isLegacyTablet();
+
   function startCamera() {
     camStatus.classList.remove('hidden');
     camStatusText.textContent = '카메라 권한을 확인하는 중이에요...';
@@ -956,6 +965,16 @@
       else onError(lastErr);
     };
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      if (legacyFastMode) {
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false })
+          .then(onStream)
+          .catch(function (e0) {
+            return navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false })
+              .then(onStream)
+              .catch(function () { return navigator.mediaDevices.getUserMedia({ video: true, audio: false }).then(onStream).catch(tryLegacy); });
+          });
+        return;
+      }
       navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false })
         .then(onStream)
         .catch(function (e0) {
@@ -1502,6 +1521,12 @@
   bindChipGroup('timerGroup', function (v) { state.timerSec = parseInt(v, 10); updateShotLabels(); });
   bindChipGroup('layoutGroup', function (v) { state.layout = v; });
   function applyLiveVideoFilter(v) {
+    // Legacy tablets skip real-time CSS filter during preview so camera stays smooth;
+    // the selected filter (e.g. 뽀샤시 쿨톤) is still baked into every captured photo.
+    if (legacyFastMode) {
+      video.style.filter = 'none';
+      return;
+    }
     if (v === 'cool_bright') video.style.filter = 'brightness(1.16) contrast(1.06) saturate(1.03) hue-rotate(-3deg)';
     else if (v === 'warm') video.style.filter = 'sepia(0.22) contrast(1.06) brightness(1.03) saturate(1.08)';
     else if (v === 'bw') video.style.filter = 'grayscale(1) contrast(1.08)';
