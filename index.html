@@ -575,6 +575,8 @@
         <!-- AR 2D face-tracked props -->
         <div class="ar-prop" id="arProp_santa_hat" style="transform-origin:50% 80%;"><img src="stickers/santa_hat.png" alt="" /></div>
         <div class="ar-prop" id="arProp_glasses" style="transform-origin:50% 50%;"><img src="stickers/acc_glasses.png" alt="" /></div>
+        <div class="ar-prop" id="arProp_red_oval" style="transform-origin:50% 50%;"><img src="stickers/acc_red_oval.png" alt="" /></div>
+        <div class="ar-prop" id="arProp_silver_rimless" style="transform-origin:50% 50%;"><img src="stickers/acc_silver_rimless.png" alt="" /></div>
         <div class="ar-prop" id="arProp_rudolph" style="transform-origin:50% 50%;"><img src="stickers/acc_rudolph.png" alt="" /></div>
         <div class="ar-prop" id="arProp_cat_whiskers" style="transform-origin:50% 35%;"><img src="stickers/acc_cat_whiskers.png" alt="" /></div>
 
@@ -624,18 +626,26 @@
         </div>
         <div class="chip-group" id="filterGroup">
           <div class="chip active" data-val="none">기본</div>
+          <div class="chip" data-val="cool_bright">뽀샤시 쿨톤</div>
           <div class="chip" data-val="warm">필름</div>
           <div class="chip" data-val="bw">흑백</div>
         </div>
       </div>
 
       <div class="section">
-        <div class="section-label"><span>프레임 색</span></div>
+        <div class="section-label"><span>프레임 색 / Y2K 배경</span></div>
         <div class="chip-group" id="frameGroup">
           <div class="chip active" data-val="cream"><span class="swatch-dot" style="background:#faf6ee;"></span>크림</div>
           <div class="chip" data-val="black"><span class="swatch-dot" style="background:#1c1b1a;"></span>블랙</div>
           <div class="chip" data-val="red"><span class="swatch-dot" style="background:#8f211c;"></span>레드</div>
           <div class="chip" data-val="pink"><span class="swatch-dot" style="background:#f4d4da;"></span>핑크</div>
+          <div class="chip" data-val="y2k_pink">💗프리쿠라</div>
+          <div class="chip" data-val="y2k_cyber">💠사이버</div>
+          <div class="chip" data-val="y2k_lavender">🦋라벤더</div>
+          <div class="chip" data-val="y2k_retro">🪟레트로UI</div>
+          <div class="chip" data-val="y2k_chrome">🤍크롬하트</div>
+          <div class="chip" data-val="y2k_pixelcat">💙픽셀냥</div>
+          <div class="chip" data-val="y2k_collage">💿90s콜라주</div>
         </div>
       </div>
 
@@ -656,6 +666,8 @@
         <div class="acc-grid" id="accGrid">
           <button class="acc-btn" data-acc="santa_hat" type="button"><img src="stickers/santa_hat.png" alt="" />산타모자</button>
           <button class="acc-btn" data-acc="glasses" type="button"><img src="stickers/acc_glasses.png" alt="" />안경</button>
+          <button class="acc-btn" data-acc="red_oval" type="button"><img src="stickers/acc_red_oval.png" alt="" />레드 뿔테</button>
+          <button class="acc-btn" data-acc="silver_rimless" type="button"><img src="stickers/acc_silver_rimless.png" alt="" />실버 무테</button>
           <button class="acc-btn" data-acc="rudolph" type="button"><img src="stickers/acc_rudolph.png" alt="" />루돌프 코</button>
           <button class="acc-btn" data-acc="cat_whiskers" type="button"><img src="stickers/acc_cat_whiskers.png" alt="" />고양이 수염</button>
         </div>
@@ -744,17 +756,26 @@
   ];
 
   var ACC_LIST = {
-    santa_hat:    { id: 'santa_hat', name: '산타모자', src: 'stickers/santa_hat.png', x: 0.50, y: 0.24, scale: 0.36 },
-    glasses:      { id: 'glasses', name: '안경', src: 'stickers/acc_glasses.png', x: 0.50, y: 0.44, scale: 0.28 },
-    rudolph:      { id: 'rudolph', name: '루돌프 코', src: 'stickers/acc_rudolph.png', x: 0.50, y: 0.54, scale: 0.09 },
-    cat_whiskers: { id: 'cat_whiskers', name: '고양이 수염', src: 'stickers/acc_cat_whiskers.png', x: 0.50, y: 0.57, scale: 0.28 }
+    santa_hat:      { id: 'santa_hat', name: '산타모자', src: 'stickers/santa_hat.png', x: 0.50, y: 0.24, scale: 0.36 },
+    glasses:        { id: 'glasses', name: '안경', src: 'stickers/acc_glasses.png', x: 0.50, y: 0.44, scale: 0.28 },
+    red_oval:       { id: 'red_oval', name: '레드 뿔테', src: 'stickers/acc_red_oval.png', x: 0.50, y: 0.44, scale: 0.28 },
+    silver_rimless: { id: 'silver_rimless', name: '실버 무테', src: 'stickers/acc_silver_rimless.png', x: 0.50, y: 0.44, scale: 0.28 },
+    rudolph:        { id: 'rudolph', name: '루돌프 코', src: 'stickers/acc_rudolph.png', x: 0.50, y: 0.54, scale: 0.09 },
+    cat_whiskers:   { id: 'cat_whiskers', name: '고양이 수염', src: 'stickers/acc_cat_whiskers.png', x: 0.50, y: 0.57, scale: 0.28 }
   };
 
   var FRAMES = {
-    cream: { bg: '#faf6ee', border: '#e6dcc8', text: '#35261d', sub: '#7a6352' },
-    black: { bg: '#1c1b1a', border: '#383431', text: '#f8f4ec', sub: '#b0a69b' },
-    red:   { bg: '#8b211c', border: '#6c1713', text: '#fdf4e7', sub: '#f0c4bc' },
-    pink:  { bg: '#f4d4da', border: '#e3b8c1', text: '#4a242c', sub: '#875660' }
+    cream:        { bg: '#faf6ee', border: '#e6dcc8', text: '#35261d', sub: '#7a6352' },
+    black:        { bg: '#1c1b1a', border: '#383431', text: '#f8f4ec', sub: '#b0a69b' },
+    red:          { bg: '#8b211c', border: '#6c1713', text: '#fdf4e7', sub: '#f0c4bc' },
+    pink:         { bg: '#f4d4da', border: '#e3b8c1', text: '#4a242c', sub: '#875660' },
+    y2k_pink:     { bg: '#ffdce8', border: '#c9c6d4', text: '#5c2340', sub: '#8a4a68', img: 'frames/y2k_pink.jpg', pill: 'rgba(255,255,255,0.78)' },
+    y2k_cyber:    { bg: '#d6ecff', border: '#8cb4d8', text: '#163d66', sub: '#3a668f', img: 'frames/y2k_cyber.jpg', pill: 'rgba(255,255,255,0.78)' },
+    y2k_lavender: { bg: '#e6ddf7', border: '#c2b0e6', text: '#442b6b', sub: '#6d5099', img: 'frames/y2k_lavender.jpg', pill: 'rgba(255,255,255,0.78)' },
+    y2k_retro:    { bg: '#f9cfe0', border: '#b2b6be', text: '#2e2b33', sub: '#615b6a', img: 'frames/y2k_retro.jpg', pill: 'rgba(255,255,255,0.86)' },
+    y2k_chrome:   { bg: '#f7f7f9', border: '#c2c5cc', text: '#2f323a', sub: '#666b77', img: 'frames/y2k_chrome.jpg', pill: 'rgba(255,255,255,0.86)' },
+    y2k_pixelcat: { bg: '#1641b8', border: '#ffe97d', text: '#ffffff', sub: '#ffe97d', img: 'frames/y2k_pixelcat.jpg', pill: 'rgba(15,35,105,0.76)' },
+    y2k_collage:  { bg: '#8a4c9e', border: '#ff96d5', text: '#ffffff', sub: '#ffd9f2', img: 'frames/y2k_collage.jpg', pill: 'rgba(65,20,85,0.72)' }
   };
 
   var state = {
@@ -774,7 +795,7 @@
     resultDataUrl: '',
     imgbbKey: localStorage.getItem('nyangstay_imgbb_key') || '50ec096bbf28a6e8d181db40a7037364',
     // AR face-tracked 2D accessories
-    arEnabled: { santa_hat: false, glasses: false, rudolph: false, cat_whiskers: false },
+    arEnabled: { santa_hat: false, glasses: false, red_oval: false, silver_rimless: false, rudolph: false, cat_whiskers: false },
     faceLandmarker: null,
     faceLoading: false,
     arRafId: null,
@@ -1259,6 +1280,20 @@
               angle: angle,
               oy: 50
             },
+            red_oval: {
+              x: (e1.x + e2.x) / 2,
+              y: (e1.y + e2.y) / 2,
+              w: Math.max(0.12, Math.min(0.68, faceW * 0.98)),
+              angle: angle,
+              oy: 50
+            },
+            silver_rimless: {
+              x: (e1.x + e2.x) / 2,
+              y: (e1.y + e2.y) / 2,
+              w: Math.max(0.12, Math.min(0.68, faceW * 1.00)),
+              angle: angle,
+              oy: 50
+            },
             rudolph: {
               x: nose.x,
               y: nose.y,
@@ -1352,7 +1387,8 @@
   bindChipGroup('frameGroup', function (v) { state.frameKey = v; });
   bindChipGroup('filterGroup', function (v) {
     state.filterKey = v;
-    if (v === 'warm') video.style.filter = 'sepia(0.22) contrast(1.06) brightness(1.03) saturate(1.08)';
+    if (v === 'cool_bright') video.style.filter = 'brightness(1.16) contrast(1.06) saturate(1.03) hue-rotate(-3deg)';
+    else if (v === 'warm') video.style.filter = 'sepia(0.22) contrast(1.06) brightness(1.03) saturate(1.08)';
     else if (v === 'bw') video.style.filter = 'grayscale(1) contrast(1.08)';
     else video.style.filter = 'none';
   });
@@ -1417,7 +1453,18 @@
     var d = imgData.data;
     for (var i = 0; i < d.length; i += 4) {
       var r = d[i], g = d[i + 1], b = d[i + 2];
-      if (key === 'bw') {
+      if (key === 'cool_bright') {
+        // Gamma lift for dark tablet sensor + blue boost to remove indoor yellow cast (camera layer only!)
+        var rl = Math.pow(r / 255, 0.78) * 255;
+        var gl = Math.pow(g / 255, 0.78) * 255;
+        var bl = Math.pow(b / 255, 0.78) * 255;
+        r = (rl * 1.03 * 1.07 - 128) * 1.06 + 128;
+        g = (gl * 1.01 * 1.07 - 128) * 1.06 + 128;
+        b = (bl * 1.15 * 1.07 - 128) * 1.06 + 128;
+        d[i] = r < 0 ? 0 : (r > 255 ? 255 : r);
+        d[i + 1] = g < 0 ? 0 : (g > 255 ? 255 : g);
+        d[i + 2] = b < 0 ? 0 : (b > 255 ? 255 : b);
+      } else if (key === 'bw') {
         var gray = Math.min(255, Math.max(0, (0.299 * r + 0.587 * g + 0.114 * b - 128) * 1.08 + 128));
         d[i] = d[i + 1] = d[i + 2] = gray;
       } else if (key === 'warm') {
@@ -1429,7 +1476,7 @@
     ctx.putImageData(imgData, 0, 0);
   }
 
-  var AR_PIVOTS = { santa_hat: 0.80, glasses: 0.50, rudolph: 0.50, cat_whiskers: 0.35 };
+  var AR_PIVOTS = { santa_hat: 0.80, glasses: 0.50, red_oval: 0.50, silver_rimless: 0.50, rudolph: 0.50, cat_whiskers: 0.35 };
   function drawStickersOnCanvas(ctx, cw, ch) {
     state.stickers.forEach(function (st) {
       var img = stickerImages[st.id];
@@ -1552,40 +1599,66 @@
     }
     canvas.width = cw; canvas.height = ch;
     var ctx = canvas.getContext('2d');
-    ctx.fillStyle = f.bg; ctx.fillRect(0, 0, cw, ch);
-    ctx.strokeStyle = f.border; ctx.lineWidth = 4; ctx.strokeRect(2, 2, cw - 4, ch - 4);
 
-    var loaded = 0;
-    function finishIfReady() {
-      loaded++;
-      if (loaded < 4) return;
-      ctx.fillStyle = f.text; ctx.textAlign = 'center';
-      ctx.font = '900 32px -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif';
-      ctx.fillText('NYANGSTAY CAT CAFE', cw / 2, ch - 52);
-      ctx.fillStyle = f.sub;
-      ctx.font = '700 18px -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif';
-      ctx.fillText(getTodayString() + '  ·  GWANGJU', cw / 2, ch - 22);
-      state.resultDataUrl = canvas.toDataURL('image/png');
-      resultImg.src = state.resultDataUrl;
-      qrBox.classList.remove('active');
-      shootView.classList.add('hidden');
-      resultView.classList.add('active');
-      stripPaper.classList.remove('delivered');
-      setTimeout(function () { stripPaper.classList.add('delivered'); }, 120);
+    function drawShotsAndFooter() {
+      var loaded = 0;
+      function finishIfReady() {
+        loaded++;
+        if (loaded < 4) return;
+        if (f.pill) {
+          ctx.fillStyle = f.pill;
+          ctx.fillRect(pad, ch - 94, cw - pad * 2, 78);
+        }
+        ctx.fillStyle = f.text; ctx.textAlign = 'center';
+        ctx.font = '900 32px -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif';
+        ctx.fillText('NYANGSTAY CAT CAFE', cw / 2, ch - 52);
+        ctx.fillStyle = f.sub;
+        ctx.font = '700 18px -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif';
+        ctx.fillText(getTodayString() + '  ·  GWANGJU', cw / 2, ch - 22);
+        state.resultDataUrl = canvas.toDataURL('image/png');
+        resultImg.src = state.resultDataUrl;
+        qrBox.classList.remove('active');
+        shootView.classList.add('hidden');
+        resultView.classList.add('active');
+        stripPaper.classList.remove('delivered');
+        setTimeout(function () { stripPaper.classList.add('delivered'); }, 120);
+      }
+
+      for (var i = 0; i < 4; i++) {
+        (function (idx) {
+          var img = new Image();
+          img.onload = function () {
+            var x, y;
+            if (state.layout === '1x4') { x = pad; y = pad + idx * (sh + gap); }
+            else { x = pad + (idx % 2) * (sw + gap); y = pad + Math.floor(idx / 2) * (sh + gap); }
+            if (f.img) {
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(x - 4, y - 4, sw + 8, sh + 8);
+            }
+            ctx.drawImage(img, x, y, sw, sh);
+            finishIfReady();
+          };
+          img.src = state.shots[idx];
+        })(i);
+      }
     }
 
-    for (var i = 0; i < 4; i++) {
-      (function (idx) {
-        var img = new Image();
-        img.onload = function () {
-          var x, y;
-          if (state.layout === '1x4') { x = pad; y = pad + idx * (sh + gap); }
-          else { x = pad + (idx % 2) * (sw + gap); y = pad + Math.floor(idx / 2) * (sh + gap); }
-          ctx.drawImage(img, x, y, sw, sh);
-          finishIfReady();
-        };
-        img.src = state.shots[idx];
-      })(i);
+    ctx.fillStyle = f.bg; ctx.fillRect(0, 0, cw, ch);
+    if (f.img) {
+      var bgImg = new Image();
+      bgImg.onload = function () {
+        drawCover(ctx, bgImg, cw, ch, false);
+        ctx.strokeStyle = f.border; ctx.lineWidth = 4; ctx.strokeRect(2, 2, cw - 4, ch - 4);
+        drawShotsAndFooter();
+      };
+      bgImg.onerror = function () {
+        ctx.strokeStyle = f.border; ctx.lineWidth = 4; ctx.strokeRect(2, 2, cw - 4, ch - 4);
+        drawShotsAndFooter();
+      };
+      bgImg.src = f.img;
+    } else {
+      ctx.strokeStyle = f.border; ctx.lineWidth = 4; ctx.strokeRect(2, 2, cw - 4, ch - 4);
+      drawShotsAndFooter();
     }
   }
 
