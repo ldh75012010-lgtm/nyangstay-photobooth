@@ -689,6 +689,13 @@
           <button class="acc-btn" data-acc="rudolph" type="button"><img src="stickers/acc_rudolph.png" alt="" />루돌프 코</button>
           <button class="acc-btn" data-acc="cat_whiskers" type="button"><img src="stickers/acc_cat_whiskers.png" alt="" />코·수염</button>
         </div>
+        <div class="sticker-tools" style="margin-top:6px;">
+          <span style="font-size:10px; font-weight:700; white-space:nowrap;">소품 크기</span>
+          <button class="mini-btn" id="accShrinkBtn" type="button" style="padding:3px 7px;">−</button>
+          <input type="range" id="accScaleSlider" min="60" max="180" step="5" value="100" />
+          <button class="mini-btn" id="accGrowBtn" type="button" style="padding:3px 7px;">＋</button>
+          <span id="accScaleVal" style="font-size:10px; font-weight:700; color:#ffd43b; min-width:30px; text-align:right;">100%</span>
+        </div>
         <div class="ar-note" id="arNote">누르면 얼굴을 따라다녀요 (미지원 기기는 손가락 이동 스티커로 자동 전환).</div>
       </div>
 
@@ -858,6 +865,7 @@
     imgbbKey: localStorage.getItem('nyangstay_imgbb_key') || '50ec096bbf28a6e8d181db40a7037364',
     // AR face-tracked 2D accessories
     arEnabled: { cat_ears: false, glasses: false, red_oval: false, silver_rimless: false, rudolph: false, cat_whiskers: false },
+    arScale: 1.0,
     faceLandmarker: null,
     faceLoading: false,
     arRafId: null,
@@ -1395,7 +1403,14 @@
               if (el) el.classList.remove('visible');
               return;
             }
-            var sp = smoothPose(k, targets[k]);
+            var scaled = {
+              x: targets[k].x,
+              y: targets[k].y,
+              w: Math.max(0.04, Math.min(0.98, targets[k].w * (state.arScale || 1.0))),
+              angle: targets[k].angle,
+              oy: targets[k].oy
+            };
+            var sp = smoothPose(k, scaled);
             el.style.width = (sp.w * 100) + '%';
             el.style.left = (sp.x * 100) + '%';
             el.style.top = (sp.y * 100) + '%';
@@ -1414,6 +1429,28 @@
   }
 
   var accBtns = document.querySelectorAll('#accGrid .acc-btn');
+  var accScaleSlider = document.getElementById('accScaleSlider');
+  var accScaleVal = document.getElementById('accScaleVal');
+  var accShrinkBtn = document.getElementById('accShrinkBtn');
+  var accGrowBtn = document.getElementById('accGrowBtn');
+  function applyAccScale(pct) {
+    var clamped = Math.max(60, Math.min(180, parseInt(pct, 10) || 100));
+    state.arScale = clamped / 100;
+    if (accScaleSlider) accScaleSlider.value = String(clamped);
+    if (accScaleVal) accScaleVal.textContent = clamped + '%';
+    // Also scale the currently selected accessory sticker on legacy/manual mode
+    var sel = getSelectedSticker();
+    if (sel) {
+      var def = ACC_LIST[sel.id];
+      if (def) {
+        sel.scale = Math.max(0.14, Math.min(0.92, def.scale * state.arScale));
+        renderStickersUI();
+      }
+    }
+  }
+  if (accScaleSlider) accScaleSlider.oninput = function () { applyAccScale(accScaleSlider.value); };
+  if (accShrinkBtn) accShrinkBtn.onclick = function () { applyAccScale(Math.round(state.arScale * 100) - 10); };
+  if (accGrowBtn) accGrowBtn.onclick = function () { applyAccScale(Math.round(state.arScale * 100) + 10); };
   for (var a = 0; a < accBtns.length; a++) {
     (function (btn) {
       btn.onclick = function () {
