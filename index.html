@@ -660,8 +660,8 @@
           <div class="chip" data-val="2x2">네모 2×2</div>
         </div>
         <div class="chip-group" id="filterGroup">
-          <div class="chip active" data-val="none">기본</div>
-          <div class="chip" data-val="cool_bright">뽀샤시 쿨톤</div>
+          <div class="chip" data-val="none">기본</div>
+          <div class="chip active" data-val="cool_bright">뽀샤시 쿨톤</div>
           <div class="chip" data-val="warm">필름</div>
           <div class="chip" data-val="bw">흑백</div>
         </div>
@@ -838,7 +838,7 @@
     timerSec: 3,
     layout: '1x4',
     frameKey: 'cream',
-    filterKey: 'none',
+    filterKey: 'cool_bright',
     fxMode: 'none',
     mirrored: true,
     activeShot: 0,
@@ -1464,12 +1464,16 @@
 
   bindChipGroup('timerGroup', function (v) { state.timerSec = parseInt(v, 10); updateShotLabels(); });
   bindChipGroup('layoutGroup', function (v) { state.layout = v; });
-  bindChipGroup('filterGroup', function (v) {
-    state.filterKey = v;
+  function applyLiveVideoFilter(v) {
     if (v === 'cool_bright') video.style.filter = 'brightness(1.16) contrast(1.06) saturate(1.03) hue-rotate(-3deg)';
     else if (v === 'warm') video.style.filter = 'sepia(0.22) contrast(1.06) brightness(1.03) saturate(1.08)';
     else if (v === 'bw') video.style.filter = 'grayscale(1) contrast(1.08)';
     else video.style.filter = 'none';
+  }
+  applyLiveVideoFilter(state.filterKey);
+  bindChipGroup('filterGroup', function (v) {
+    state.filterKey = v;
+    applyLiveVideoFilter(v);
   });
   bindChipGroup('fxGroup', function (v) {
     state.fxMode = v;
